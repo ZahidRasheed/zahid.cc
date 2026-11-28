@@ -1,8 +1,20 @@
 (function () {
     "use strict";
 
-    // Lighter tint of the site blue (#1F5694) so it reads on the night-side globe.
-    var GLOBE_ACCENT = "#4A86CF";
+    // Globe colour follows the site accent (--accent in site.css), lightened
+    // so it reads on the dark night-side globe.
+    function lighten(hex, amount) {
+        var m = /^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+        if (!m) {
+            return "#4A86CF";
+        }
+        var n = parseInt(m[1], 16);
+        var out = [n >> 16, (n >> 8) & 255, n & 255].map(function (c) {
+            return Math.round(c + (255 - c) * amount).toString(16).padStart(2, "0");
+        });
+        return "#" + out.join("");
+    }
+    var GLOBE_ACCENT = lighten(getComputedStyle(document.documentElement).getPropertyValue("--accent"), 0.3);
     var GLOBE_LIB = "https://unpkg.com/globe.gl@2.41.4/dist/globe.gl.min.js";
 
     function visitedMap(list) {
