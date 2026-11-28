@@ -2017,167 +2017,13 @@ footer#quotes {
   padding: 1.75rem 1.5rem 2rem;
 }
 
-/* Overview strip: positions are years since 2006 over a 21-year span. */
-.journey-strip {
-  --span: 21;
-  position: relative;
-  margin: 0 0 0.75rem;
-}
-
-.journey-strip__pins {
-  position: relative;
-  height: 1.6rem;
-}
-
-.journey-pin {
-  position: absolute;
-  bottom: 0;
-  left: calc(var(--at) / var(--span) * 100%);
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-decoration: none;
-  z-index: 2;
-}
-
-.journey-pin::after {
-  content: "";
-  width: 10px;
-  height: 10px;
-  margin-bottom: -6px;
-  background: var(--accent-dark);
-  border: 2px solid var(--card);
-  transform: rotate(45deg);
-}
-
-.journey-pin span {
-  margin-bottom: 0.1rem;
-  white-space: nowrap;
-  font-family: 'Muli', sans-serif;
-  font-size: 0.75rem;
-  color: var(--accent-dark);
-}
-
-.journey-strip__bar {
-  position: relative;
-  height: 1.75rem;
-  margin-bottom: 1.6rem;
-  background: var(--page);
-}
-
-.journey-seg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(var(--from) / var(--span) * 100%);
-  width: calc((var(--to) - var(--from)) / var(--span) * 100%);
-  min-width: 6px;
-  background: var(--accent);
-  box-shadow: inset -2px 0 0 var(--card);
-  transition: background-color 0.15s;
-}
-
-.journey-seg--study {
-  background: var(--accent-light);
-}
-
-.journey-seg span {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 0.35rem;
-  white-space: nowrap;
-  font-family: 'Muli', sans-serif;
-  font-size: 0.78rem;
-  color: var(--text);
-}
-
-.journey-seg--now span {
-  left: auto;
-  right: 0;
-}
-
-.journey-seg:hover,
-.journey-seg:focus-visible {
-  background: var(--accent-dark);
-}
-
-.journey-seg:hover span,
-.journey-seg:focus-visible span {
-  color: var(--accent-dark);
-}
-
-.journey-seg:focus-visible,
-.journey-pin:focus-visible {
-  outline: 2px solid var(--accent-dark);
-  outline-offset: 2px;
-}
-
-.journey-strip__axis {
-  position: relative;
-  height: 1.1rem;
-  border-top: 1px solid var(--line);
-}
-
-.journey-strip__axis span {
-  position: absolute;
-  top: 0.2rem;
-  left: calc(var(--at) / var(--span) * 100%);
-  transform: translateX(-50%);
-  font-family: 'Muli', sans-serif;
-  font-size: 0.72rem;
-  color: var(--muted);
-}
-
-.journey-strip__axis span:first-child {
-  transform: none;
-}
-
-.journey-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
-  list-style: none;
-  margin: 0.75rem 0 0;
-  padding: 0 0 1.5rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.journey-legend li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.journey-legend__swatch {
-  display: inline-block;
-  width: 14px;
-  height: 10px;
-  background: var(--accent);
-}
-
-.journey-legend__swatch--study {
-  background: var(--accent-light);
-}
-
-.journey-legend__swatch--pin {
-  width: 8px;
-  height: 8px;
-  margin: 0 3px;
-  background: var(--accent-dark);
-  transform: rotate(45deg);
-}
-
 /* Detailed list: year | rail | body. */
 .journey-list {
   --year-col: 3.5rem;
   --rail-col: 2rem;
   position: relative;
   max-width: 46rem;
-  margin: 1.75rem auto 0;
+  margin: 0.5rem auto 0;
 }
 
 .journey-list::before {
@@ -2373,12 +2219,6 @@ footer#quotes {
   #journey .journey-card {
     padding: 1.25rem 1rem 1.5rem;
   }
-  .journey-strip__bar {
-    margin-bottom: 0.4rem;
-  }
-  .journey-seg span {
-    display: none;
-  }
   .journey-list {
     --year-col: 2.6rem;
     --rail-col: 1.5rem;
@@ -2399,12 +2239,5 @@ footer#quotes {
   .journey-item:target .journey-body {
     animation: none;
     background: var(--accent-soft);
-  }
-}
-
-@media print {
-  .journey-strip,
-  .journey-legend {
-    display: none;
   }
 }
