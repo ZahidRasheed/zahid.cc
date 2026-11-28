@@ -42,7 +42,8 @@ if [[ "${1:-}" == "--files" ]]; then
     echo "Pass one or more URL paths, e.g. /images/favicon/favicon.ico" >&2
     exit 1
   fi
-  FILES_JSON="$(python3 -c 'import json,sys; print(json.dumps({"files": sys.argv[1:]}))' "$@")"
+  # Cloudflare purges by full URL; turn bare paths like /new/ into https://zahid.cc/new/.
+  FILES_JSON="$(python3 -c 'import json,sys; base=sys.argv[1]; print(json.dumps({"files": [f if "://" in f else base + "/" + f.lstrip("/") for f in sys.argv[2:]]}))' "https://${ZONE_NAME}" "$@")"
   api -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/purge_cache" --data "${FILES_JSON}"
 else
   api -X POST "https://api.cloudflare.com/client/v4/zones/${ZONE_ID}/purge_cache" --data '{"purge_everything":true}'
