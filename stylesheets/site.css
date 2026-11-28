@@ -28,6 +28,13 @@
   --quotes-accent: var(--accent);
 }
 
+/* ---- Themes ----
+ * A small script in each page's <head> sets data-theme on <html>, picked at
+ * random once per visit. Blue is the default (also without JavaScript).
+ */
+:root[data-theme="green"] { --accent: #1E7B4F; }
+:root[data-theme="brown"] { --accent: #5D4037; }
+
 /* Browsers without color-mix (pre-2023): fixed shades of the blue accent */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   :root {

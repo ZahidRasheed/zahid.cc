@@ -20,7 +20,22 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css?family=Raleway:500|Muli&amp;display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons&amp;display=block" rel="stylesheet">
-    <link href="../stylesheets/site.css?v=20261128" rel="stylesheet">
+    <script>
+      /* Colour theme: random per visit, kept for the rest of the visit. */
+      (function () {
+        var themes = { blue: "#1F5694", green: "#1E7B4F", brown: "#5D4037" };
+        var names = Object.keys(themes), name = null;
+        try { name = sessionStorage.getItem("zc-theme"); } catch (e) {}
+        if (!themes[name]) {
+          name = names[Math.floor(Math.random() * names.length)];
+          try { sessionStorage.setItem("zc-theme", name); } catch (e) {}
+        }
+        document.documentElement.setAttribute("data-theme", name);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) { meta.setAttribute("content", themes[name]); }
+      }());
+    </script>
+    <link href="../stylesheets/site.css?v=20261128b" rel="stylesheet">
 </head>
 <body class="now-page">
     <header class="now-top">
