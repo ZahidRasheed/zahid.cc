@@ -2042,43 +2042,51 @@ footer#quotes {
   padding: 0;
 }
 
+/* Place chapters: a tinted band hanging off the rail, marked with a pin. */
 .journey-place {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
   gap: 0 0.75rem;
-  margin: 0 0 1rem;
-  padding-left: calc(var(--year-col) + var(--rail-col));
+  margin: 0 0 1.25rem calc(var(--year-col) + var(--rail-col) / 2);
+  padding: 0.55rem 0.9rem 0.55rem calc(var(--rail-col) / 2 + 0.35rem);
+  background: var(--accent-soft);
 }
 
 .journey-list ol + .journey-place {
-  margin-top: 2rem;
+  margin-top: 2.25rem;
 }
 
-.journey-place::before {
-  content: "";
+.journey-place .journey-place__icon {
   position: absolute;
-  top: 0.3rem;
-  left: calc(var(--year-col) + var(--rail-col) / 2 - 7px);
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--accent);
+  top: 50%;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
   border-radius: 50%;
-  background: var(--card);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 16px;
+  line-height: 26px;
+  text-align: center;
+  box-shadow: 0 0 0 3px var(--card);
+  z-index: 1;
 }
 
 .journey-place h3 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-dark);
 }
 
 .journey-place span {
   font-family: 'Muli', sans-serif;
   font-size: 0.85rem;
-  color: var(--muted);
+  color: var(--text);
 }
 
 .journey-item {
