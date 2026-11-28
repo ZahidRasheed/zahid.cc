@@ -1,8 +1,9 @@
 (function () {
     "use strict";
 
-    // Fixed visited-country color — does not follow the random page theme.
-    var GLOBE_ACCENT = "#48A468";
+    // Lighter tint of the site blue (#1F5694) so it reads on the night-side globe.
+    var GLOBE_ACCENT = "#4A86CF";
+    var GLOBE_LIB = "https://unpkg.com/globe.gl@2.41.4/dist/globe.gl.min.js";
 
     function visitedMap(list) {
         var map = {};
@@ -252,9 +253,46 @@
             });
     }
 
+    // The globe library is ~1.6 MB, so fetch it only when the Travel section
+    // is about to scroll into view. The country list renders straight away.
+    function boot() {
+        var mount = document.getElementById("travel-globe");
+        renderLegend(document.getElementById("travel-legend"), window.TRAVEL_COUNTRIES || []);
+        if (!mount || typeof Globe !== "undefined") {
+            initGlobe();
+            return;
+        }
+
+        var started = false;
+        function load() {
+            if (started) {
+                return;
+            }
+            started = true;
+            var script = document.createElement("script");
+            script.src = GLOBE_LIB;
+            script.async = true;
+            script.onload = initGlobe;
+            script.onerror = initGlobe;
+            document.head.appendChild(script);
+        }
+
+        if (!("IntersectionObserver" in window)) {
+            load();
+            return;
+        }
+        var observer = new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) {
+                observer.disconnect();
+                load();
+            }
+        }, { rootMargin: "600px 0px" });
+        observer.observe(mount);
+    }
+
     if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initGlobe);
+        document.addEventListener("DOMContentLoaded", boot);
     } else {
-        initGlobe();
+        boot();
     }
 }());

@@ -1,4 +1,6 @@
-(function ($) {
+/* Quotes shelf: one quote at a time, shuffled per visit.
+ * Advances every 7 s; pauses while hovered or focused. Plain JS, no dependencies. */
+(function () {
     "use strict";
 
     var QUOTES = [
@@ -38,80 +40,70 @@
         var items = list.slice();
         for (var i = items.length - 1; i > 0; i--) {
             var j = Math.floor(Math.random() * (i + 1));
-            var temp = items[i];
+            var tmp = items[i];
             items[i] = items[j];
-            items[j] = temp;
+            items[j] = tmp;
         }
         return items;
     }
 
-    function escapeHtml(value) {
-        return String(value)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-    }
-
-    function applyThemeAccent() {
-        var accent = getComputedStyle(document.documentElement).getPropertyValue("--theme-primary").trim();
-        if (!accent) {
-            accent = $("#loading").css("background-color");
-        }
-        if (!accent || accent === "rgba(0, 0, 0, 0)" || accent === "transparent") {
-            accent = $(".btn.waves-effect").first().css("background-color") || "#1976D2";
-        }
-        document.documentElement.style.setProperty("--quotes-accent", accent);
-    }
-
-    function renderSlides($wrapper, quotes) {
-        var html = "";
-        for (var i = 0; i < quotes.length; i++) {
-            html +=
-                '<div class="swiper-slide">' +
-                    '<blockquote class="quotes-blockquote">' +
-                        '<p>' + escapeHtml(quotes[i].text) + '</p>' +
-                        '<cite>&mdash; ' + escapeHtml(quotes[i].author) + '</cite>' +
-                    '</blockquote>' +
-                '</div>';
-        }
-        $wrapper.html(html);
-    }
-
-    function initQuotesCarousel() {
-        var $root = $("#quotes");
-        var $wrapper = $("#quotes-wrapper");
-        if (!$root.length || !$wrapper.length || typeof Swiper === "undefined") {
+    function init() {
+        var root = document.getElementById("quotes");
+        var quote = document.getElementById("quote");
+        if (!root || !quote) {
             return;
         }
+        var textEl = document.getElementById("quote-text");
+        var authorEl = document.getElementById("quote-author");
+        var quotes = shuffle(QUOTES);
+        var index = 0;
+        var timer = null;
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-        applyThemeAccent();
-        renderSlides($wrapper, shuffle(QUOTES));
+        function show(i) {
+            index = (i + quotes.length) % quotes.length;
+            quote.classList.add("is-changing");
+            window.setTimeout(function () {
+                textEl.textContent = quotes[index].text;
+                authorEl.textContent = "\u2014 " + quotes[index].author;
+                quote.classList.remove("is-changing");
+            }, reduceMotion ? 0 : 200);
+        }
 
-        var swiper = new Swiper(".swiper-container-quotes", {
-            nextButton: ".quotes-next",
-            prevButton: ".quotes-prev",
-            loop: true,
-            autoHeight: true,
-            speed: 700,
-            autoplay: 7000,
-            autoplayDisableOnInteraction: false,
-            a11y: true,
-            keyboardControl: true,
-            simulateTouch: true
+        function start() {
+            stop();
+            timer = window.setInterval(function () { show(index + 1); }, 7000);
+        }
+
+        function stop() {
+            window.clearInterval(timer);
+        }
+
+        root.querySelector(".quotes-prev").addEventListener("click", function () { show(index - 1); start(); });
+        root.querySelector(".quotes-next").addEventListener("click", function () { show(index + 1); start(); });
+        root.addEventListener("mouseenter", stop);
+        root.addEventListener("mouseleave", start);
+        root.addEventListener("focusin", stop);
+        root.addEventListener("focusout", start);
+
+        // Swipe on touch screens
+        var startX = null;
+        quote.addEventListener("touchstart", function (e) { startX = e.touches[0].clientX; }, { passive: true });
+        quote.addEventListener("touchend", function (e) {
+            if (startX === null) { return; }
+            var dx = e.changedTouches[0].clientX - startX;
+            if (Math.abs(dx) > 40) { show(index + (dx < 0 ? 1 : -1)); start(); }
+            startX = null;
         });
 
-        $root.on("mouseenter focusin", function () {
-            if (swiper && swiper.stopAutoplay) {
-                swiper.stopAutoplay();
-            }
-        }).on("mouseleave focusout", function () {
-            if (swiper && swiper.startAutoplay) {
-                swiper.startAutoplay();
-            }
-        });
+        textEl.textContent = quotes[0].text;
+        authorEl.textContent = "\u2014 " + quotes[0].author;
+        start();
     }
 
-    $(document).on("ready", initQuotesCarousel);
-}(jQuery));
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+    } else {
+        init();
+    }
+}());

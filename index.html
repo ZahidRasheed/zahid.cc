@@ -57,37 +57,11 @@
     <link rel="apple-touch-icon" sizes="152x152" href="images/favicon/apple-touch-icon-152x152.png?v=20260729d">
 
 
-    <!-- GOOGLE FONT -->
-    <link href='https://fonts.googleapis.com/css?family=Raleway:500' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Muli' rel='stylesheet' type='text/css'>
-
-
-    <!-- MATERIAL ICON FONT -->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!-- FONT AWESOME -->
-    <link href="stylesheets/vendors/font-awesome.min.css" rel="stylesheet">
-
-
-    <!-- ANIMATION -->
-    <link href="stylesheets/vendors/animate.min.css" rel="stylesheet">
-
-    <!-- MAGNIFICENT POPUP -->
-    <link href="stylesheets/vendors/magnific-popup.css" rel="stylesheet">
-
-    <!-- SWIPER -->
-    <link href="stylesheets/vendors/swiper.min.css" rel="stylesheet">
-
-
-    <!-- MATERIALIZE -->
-    <link href="stylesheets/vendors/materialize.css" rel="stylesheet">
-    <!-- BOOTSTRAP -->
-    <link href="stylesheets/vendors/bootstrap.min.css" rel="stylesheet">
-
-<link href="stylesheets/style_blue.css" rel="stylesheet">
-<style>:root { --theme-primary: #1F5694; --quotes-accent: #1F5694; }</style>
-<link href="stylesheets/header-theme.css?v=20260728" rel="stylesheet">
-<link href="stylesheets/quotes.css?v=20260728n" rel="stylesheet">
-<link href="stylesheets/site-extras.css?v=20260729c" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css?family=Raleway:500|Muli&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons&amp;display=block" rel="stylesheet">
+    <link href="stylesheets/site.css?v=20261128" rel="stylesheet">
 
 <script type="application/ld+json">
 {
@@ -213,391 +187,9 @@
 }
 </script>
 
-<style>
-  .email-reveal {
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-    text-align: left;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: manipulation;
-  }
-  .email-reveal:focus {
-    outline: 1px dotted currentColor;
-    outline-offset: 2px;
-  }
-  .email-reveal__mask {
-    display: block;
-    position: relative;
-  }
-  .email-reveal.is-holding .email-reveal__mask::after {
-    content: "";
-    display: block;
-    height: 2px;
-    margin-top: 4px;
-    background: currentColor;
-    width: 0;
-    animation: email-hold-progress 1.2s linear forwards;
-  }
-  @keyframes email-hold-progress {
-    from { width: 0; }
-    to { width: 100%; }
-  }
-  .email-reveal.is-revealed {
-    cursor: default;
-  }
-  #about-card .card-content p {
-    text-align: left;
-    margin: 0 0 1.25rem;
-    line-height: 1.75;
-    color: #616161;
-  }
-  #about-card .card-content p:last-child {
-    margin-bottom: 0;
-  }
-  #about-card .card-content p strong {
-    font-weight: 700;
-  }
-  #about-card .about-lead {
-    font-size: 1.05rem;
-    line-height: 1.8;
-    color: #424242;
-  }
-  .about-columns {
-    display: flex;
-    flex-wrap: wrap;
-    margin: 0 -15px;
-  }
-  .about-columns__main {
-    flex: 1 1 100%;
-    padding: 0 15px;
-  }
-  .about-columns__sidebar {
-    flex: 1 1 100%;
-    padding: 0 15px;
-    margin-top: 1.5rem;
-  }
-  @media (min-width: 992px) {
-    .about-columns__main {
-      flex: 0 0 58.333%;
-      max-width: 58.333%;
-    }
-    .about-columns__sidebar {
-      flex: 0 0 41.667%;
-      max-width: 41.667%;
-      margin-top: 0;
-    }
-  }
-  .about-sidebar-card {
-    background: #fafafa;
-    border: 1px solid #eeeeee;
-    padding: 1.25rem 1.5rem;
-  }
-  .about-sidebar-card h6 {
-    margin: 0 0 1rem;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #9e9e9e;
-  }
-  .about-facts {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .about-facts li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    color: #616161;
-  }
-  .about-facts li:last-child {
-    margin-bottom: 0;
-  }
-  .about-facts .material-icons {
-    font-size: 1.25rem;
-    color: var(--theme-primary, #1976D2);
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-  .about-facts a.plain-link {
-    color: var(--theme-primary, #1976D2);
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-  }
-  .about-facts a.plain-link:hover,
-  .about-facts a.plain-link:focus {
-    border-bottom-color: currentColor;
-  }
-  .about-facts__badge {
-    display: inline-block;
-    margin-top: 0.35rem;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #1565C0;
-    background: #e3f2fd;
-    border-radius: 2px;
-  }
-  .profile-list .content a.plain-link {
-    color: inherit;
-    text-decoration: none;
-  }
-  #talks-card .pub-link + .pub-link {
-    margin-left: 1.25rem;
-  }
-  #blog-card .card,
-  #talks-card .card {
-    padding: 1rem 1.5rem;
-  }
-  #blog-card .pub-title,
-  #talks-card .pub-title {
-    margin: 0 0 0.4rem;
-    font-size: 0.85rem;
-    line-height: 1.35;
-    text-transform: uppercase;
-    color: #424242;
-    font-weight: 600;
-  }
-  #blog-card .pub-link,
-  #talks-card .pub-link {
-    font-size: 0.85rem;
-    border-bottom: 1px solid #ddd;
-  }
-  #blog-card .pub-icon-list,
-  #talks-card .pub-icon-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  #blog-card .pub-icon-list li,
-  #talks-card .pub-icon-list li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid #eeeeee;
-    text-align: left;
-  }
-  #blog-card .pub-icon-list li:last-child,
-  #talks-card .pub-icon-list li:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-  #blog-card .pub-icon-list .material-icons,
-  #talks-card .pub-icon-list .material-icons {
-    font-size: 1.35rem;
-    color: #1976D2;
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-  #blog-card .pub-icon-list .pub-body,
-  #talks-card .pub-icon-list .pub-body {
-    flex: 1;
-  }
-  #blog-card .pub-icon-list .pub-meta,
-  #talks-card .pub-icon-list .pub-meta {
-    display: block;
-    font-size: 0.8rem;
-    color: #9e9e9e;
-    margin-bottom: 0.25rem;
-  }
-  #v-card-holder #v-card .info-headings {
-    text-align: left;
-  }
-  #v-card-holder #v-card .info-headings h1 {
-    display: block;
-    width: 100%;
-    font-weight: 900;
-    color: #fff;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.29);
-    font-size: 2.28rem;
-    margin: 0.5rem 0 0;
-    float: none !important;
-    text-align: left;
-    padding-left: 0;
-  }
-  #v-card-holder #v-card .info-headings .profile-tagline {
-    display: block;
-    width: 100%;
-    font-weight: 300;
-    margin: 0.35rem 0 0;
-    padding: 0;
-    font-size: 0.92em;
-    line-height: 1.45;
-    color: #fff;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.29);
-    float: none !important;
-    text-align: left;
-    text-transform: none;
-  }
-  #v-card-holder #v-card .infos {
-    margin-top: 2.5rem;
-  }
-  #v-card-holder #v-card .infos .profile-list li {
-    margin-bottom: 0.35rem;
-  }
-  #v-card-holder #v-card .links {
-    margin-top: 0.75rem;
-  }
-  #timeline-experience .timeline-block {
-    margin: 0;
-  }
-  #timeline-experience .timeline-dot {
-    width: 14px;
-    height: 14px;
-    margin-left: -7px;
-    box-shadow: none;
-    top: 0;
-  }
-  #timeline-experience .timeline-content .card-content {
-    padding: 0.75rem 1rem;
-  }
-  #timeline-experience .timeline-content .card-content p {
-    margin-top: 0.35rem;
-    margin-bottom: 0;
-    font-size: 0.78rem;
-    line-height: 1.35;
-  }
-  #timeline-experience .timeline-info h6 {
-    margin: 0;
-    line-height: 1.35;
-  }
-  #timeline-experience .timeline-title {
-    margin-bottom: 0.15rem;
-  }
-  #experience.section {
-    padding-bottom: 15px;
-  }
-  @media screen and (min-width: 768px) {
-    #timeline-experience .timeline-block {
-      margin: -2.75rem 0;
-    }
-    #timeline-experience .timeline-block:first-child {
-      margin-top: 0;
-    }
-    #timeline-experience .timeline-block:last-child {
-      margin-bottom: 0;
-    }
-    #timeline-experience .timeline-dot {
-      width: 14px;
-      height: 14px;
-      margin-left: -7px;
-      top: 0;
-    }
-    #timeline-experience .timeline-content::before,
-    #timeline-experience .timeline-block:nth-child(even) .timeline-content::before {
-      top: 5px;
-    }
-    #timeline-experience .timeline-block:nth-child(odd) .timeline-content {
-      position: relative;
-      z-index: 1;
-    }
-    #timeline-experience .timeline-block:nth-child(even) .timeline-content {
-      position: relative;
-      z-index: 2;
-    }
-    #timeline-experience::before {
-      top: -1.25rem;
-      height: auto;
-      bottom: 0;
-    }
-  }
-  .text-holder .preloader-name {
-    font-size: 2rem;
-    font-weight: 700;
-    margin: 0;
-  }
-  .text-holder .preloader-tagline {
-    font-size: 1rem;
-    margin: 0.5rem 0 0;
-  }
-  @media screen and (max-width: 767px) {
-    #v-card-holder #v-card {
-      height: auto;
-      min-height: 320px;
-      padding-top: 4.5rem;
-    }
-    #v-card-holder #v-card #profile {
-      left: auto !important;
-      right: 16px !important;
-      bottom: auto !important;
-      top: -4.5rem !important;
-      margin: 0 !important;
-      width: 160px;
-    }
-    #v-card-holder #v-card #profile img {
-      width: 160px !important;
-      height: 160px !important;
-    }
-    #v-card-holder #v-card .card-content {
-      padding: 0 16px 16px !important;
-    }
-    #v-card-holder #v-card .info-headings {
-      text-align: left !important;
-      margin-top: 0 !important;
-      max-width: 100% !important;
-      padding-right: 172px;
-    }
-    #v-card-holder #v-card .info-headings h1 {
-      font-size: 1.65rem !important;
-      line-height: 1.15 !important;
-      margin: 0 0 0.35rem !important;
-      text-align: left !important;
-      white-space: nowrap !important;
-    }
-    #v-card-holder #v-card .info-headings .profile-tagline {
-      font-size: 0.72rem !important;
-      line-height: 1.25 !important;
-      white-space: nowrap !important;
-      text-align: left !important;
-      letter-spacing: -0.01em;
-    }
-    #v-card-holder #v-card .infos {
-      display: block !important;
-      margin: 1.25rem auto 0 0 !important;
-      max-width: 100% !important;
-      padding: 0 !important;
-    }
-    #v-card-holder #v-card .links {
-      display: block !important;
-      margin: 0.75rem auto 0 0 !important;
-      padding: 0 !important;
-    }
-  }
-</style>
 </head>
 <body>
 
-
-<!--==========================================
-                  PRE-LOADER
-===========================================-->
-<div id="loading">
-    <div id="loading-center">
-        <div id="loading-center-absolute">
-            <div class="box-holder animated bounceInDown">
-                <span class="load-box"><span class="box-inner"></span></span>
-            </div>
-            <!-- NAME & STATUS -->
-            <div class="text-holder text-center">
-                <p class="preloader-name">ZAHID RASHEED</p>
-                <p class="preloader-tagline">Dream big. Work hard. Stay humble.</p>
-            </div>
-        </div>
-    </div>
-</div>
 
 <!--==========================================
                     HEADER
@@ -671,17 +263,13 @@
                         <!--LINKS-->
                         <div class="links">
                             <!-- LINKEDIN-->
-                            <a href="https://www.linkedin.com/in/zahidrasheed" id="first_one" target="_blank" rel="noopener noreferrer me" class="social  btn-floating blue darken-3" aria-label="LinkedIn profile"><i
-                                    class="fa fa-linkedin" aria-hidden="true"></i></a>
+                            <a href="https://www.linkedin.com/in/zahidrasheed" id="first_one" target="_blank" rel="noopener noreferrer me" class="social  btn-floating blue darken-3" aria-label="LinkedIn profile"><i class="social-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 1536 1792" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 1536)" d="M349 911v-991h-330v991h330zM370 1217q1 -73 -50.5 -122t-135.5 -49h-2q-82 0 -132 49t-50 122q0 74 51.5 122.5t134.5 48.5t133 -48.5t51 -122.5zM1536 488v-568h-329v530q0 105 -40.5 164.5t-126.5 59.5q-63 0 -105.5 -34.5t-63.5 -85.5q-11 -30 -11 -81v-553h-329 q2 399 2 647t-1 296l-1 48h329v-144h-2q20 32 41 56t56.5 52t87 43.5t114.5 15.5q171 0 275 -113.5t104 -332.5z"/></svg></i></a>
                             <!-- MEDIUM-->
-                            <a href="https://medium.com/@zahidrasheed" target="_blank" rel="noopener noreferrer me" class="social  btn-floating blue darken-3" aria-label="Medium profile"><i
-                                class="fa fa-medium" aria-hidden="true"></i></a>
+                            <a href="https://medium.com/@zahidrasheed" target="_blank" rel="noopener noreferrer me" class="social  btn-floating blue darken-3" aria-label="Medium profile"><i class="social-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 1792 1792" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 1536)" d="M597 1115v-1173q0 -25 -12.5 -42.5t-36.5 -17.5q-17 0 -33 8l-465 233q-21 10 -35.5 33.5t-14.5 46.5v1140q0 20 10 34t29 14q14 0 44 -15l511 -256q3 -3 3 -5zM661 1014l534 -866l-534 266v600zM1792 996v-1054q0 -25 -14 -40.5t-38 -15.5t-47 13l-441 220zM1789 1116 q0 -3 -256.5 -419.5t-300.5 -487.5l-390 634l324 527q17 28 52 28q14 0 26 -6l541 -270q4 -2 4 -6z"/></svg></i></a>
                             <!-- INSTAGRAM-->
-                            <a href="https://www.instagram.com/zahidrasheed/" target="_blank" rel="noopener noreferrer me" class="social  btn-floating blue" aria-label="Instagram profile"><i
-                                    class="fa fa-instagram" aria-hidden="true"></i></a>
+                            <a href="https://www.instagram.com/zahidrasheed/" target="_blank" rel="noopener noreferrer me" class="social  btn-floating blue" aria-label="Instagram profile"><i class="social-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 1536 1792" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 1536)" d="M1362 110v648h-135q20 -63 20 -131q0 -126 -64 -232.5t-174 -168.5t-240 -62q-197 0 -337 135.5t-140 327.5q0 68 20 131h-141v-648q0 -26 17.5 -43.5t43.5 -17.5h1069q25 0 43 17.5t18 43.5zM1078 643q0 124 -90.5 211.5t-218.5 87.5q-127 0 -217.5 -87.5t-90.5 -211.5 t90.5 -211.5t217.5 -87.5q128 0 218.5 87.5t90.5 211.5zM1362 1003v165q0 28 -20 48.5t-49 20.5h-174q-29 0 -49 -20.5t-20 -48.5v-165q0 -29 20 -49t49 -20h174q29 0 49 20t20 49zM1536 1211v-1142q0 -81 -58 -139t-139 -58h-1142q-81 0 -139 58t-58 139v1142q0 81 58 139 t139 58h1142q81 0 139 -58t58 -139z"/></svg></i></a>
                             <!-- FACEBOOK-->
-                            <a href="https://www.facebook.com/iZahidRasheed" class="social btn-floating indigo" target="_blank" rel="noopener noreferrer me" aria-label="Facebook profile"><i
-                                    class="fa fa-facebook" aria-hidden="true"></i></a>
+                            <a href="https://www.facebook.com/iZahidRasheed" class="social btn-floating indigo" target="_blank" rel="noopener noreferrer me" aria-label="Facebook profile"><i class="social-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 1024 1792" aria-hidden="true" focusable="false"><path transform="matrix(1 0 0 -1 0 1536)" d="M959 1524v-264h-157q-86 0 -116 -36t-30 -108v-189h293l-39 -296h-254v-759h-306v759h-255v296h255v218q0 186 104 288.5t277 102.5q147 0 228 -12z"/></svg></i></a>
                         </div>
                     </div>
                     <!--HTML 5 VIDEO-->
@@ -763,7 +351,7 @@
 <section id="instagram" class="section" aria-labelledby="instagram-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="instagram-heading" class="text-uppercase text-center"><img src="images/icons/device-camera.png" alt="" role="presentation">Through the lens</h4>
+            <h4 id="instagram-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">photo_camera</i>Through the lens</h4>
         </div>
         <p class="site-note section-subhead">Travel photographs from the road — light, streets, and the quiet moments between flights</p>
         <div class="row">
@@ -791,21 +379,19 @@
 <footer id="quotes" class="section" aria-labelledby="quotes-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="quotes-heading" class="text-uppercase text-center"><img src="images/icons/bubble.png" alt="" role="presentation">Things I keep coming back to</h4>
+            <h4 id="quotes-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">format_quote</i>Things I keep coming back to</h4>
         </div>
         <p class="site-note section-subhead">A small rotating shelf of lines that stay useful — leadership, life, and a little nonsense.</p>
         <div id="quotes-card" class="card">
             <div class="quotes-slider-wrap">
                 <button type="button" class="quotes-nav quotes-prev" aria-label="Previous quote">
-                    <i class="fa fa-angle-left" aria-hidden="true"></i>
+                    <i class="material-icons" aria-hidden="true">chevron_left</i>
                 </button>
-                <div class="swiper-container swiper-container-quotes">
-                    <div class="swiper-wrapper" id="quotes-wrapper">
-                        <!-- Slides injected by js/quotes.js (shuffled on each load) -->
-                    </div>
+                <div class="swiper-container-quotes" aria-live="polite">
+                    <blockquote class="quotes-blockquote" id="quote"><p id="quote-text"></p><cite id="quote-author"></cite></blockquote>
                 </div>
                 <button type="button" class="quotes-nav quotes-next" aria-label="Next quote">
-                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                    <i class="material-icons" aria-hidden="true">chevron_right</i>
                 </button>
             </div>
         </div>
@@ -818,7 +404,7 @@
 <section id="travel" class="section" aria-labelledby="travel-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="travel-heading" class="text-uppercase text-center"><img src="images/icons/globe.png" alt="" role="presentation">Travel</h4>
+            <h4 id="travel-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">public</i>Travel</h4>
         </div>
         <p class="site-note section-subhead">A spinning souvenir of places I’ve actually stood — drag the world, find the glow</p>
         <div class="card travel-card">
@@ -842,7 +428,7 @@
 <section id="capabilities" class="section" aria-labelledby="capabilities-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="capabilities-heading" class="text-uppercase text-center"><img src="images/icons/mixer.png" alt="" role="presentation">Capabilities</h4>
+            <h4 id="capabilities-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">tune</i>Capabilities</h4>
         </div>
         <div class="card capabilities-card">
             <div class="capabilities-grid">
@@ -885,7 +471,7 @@
 <section id="experience" class="section" aria-labelledby="experience-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="experience-heading" class="text-uppercase text-center"><img src="images/icons/layers.png" alt="" role="presentation">Experience</h4>
+            <h4 id="experience-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">work_outline</i>Experience</h4>
         </div>
 
         <div id="timeline-experience">
@@ -1004,7 +590,7 @@
 <section id="education" class="section" aria-labelledby="education-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="education-heading" class="text-uppercase text-center"><img src="images/icons/book.png" alt="" role="presentation">Education</h4>
+            <h4 id="education-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">school</i>Education</h4>
         </div>
         <div class="education-grid">
             <article class="card education-card">
@@ -1036,7 +622,7 @@
 <section id="talks" class="section" aria-labelledby="talks-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="talks-heading" class="text-uppercase text-center"><img src="images/icons/bullhorn.png" alt="" role="presentation">Talks</h4>
+            <h4 id="talks-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">campaign</i>Talks</h4>
         </div>
         <div id="talks-card" class="row">
             <div class="col-md-12 col-sm-12">
@@ -1063,7 +649,7 @@
 <section id="blog" class="section" aria-labelledby="publications-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="publications-heading" class="text-uppercase text-center"><img src="images/icons/post-it.png" alt="" role="presentation">Publications</h4>
+            <h4 id="publications-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">article</i>Publications</h4>
         </div>
         <div id="blog-card" class="row">
             <div class="col-md-12 col-sm-12">
@@ -1107,7 +693,7 @@
 <section id="contact" class="section" aria-labelledby="contact-heading">
     <div class="container">
         <div class="section-title">
-            <h4 id="contact-heading" class="text-uppercase text-center"><img src="images/icons/envelope.png" alt="" role="presentation">Contact</h4>
+            <h4 id="contact-heading" class="text-uppercase text-center"><i class="material-icons section-icon" aria-hidden="true">mail_outline</i>Contact</h4>
         </div>
         <p class="site-note section-subhead">For speaking, advisory, or conversations about sovereign AI and technology leadership — I’d love to hear from you.</p>
         <div class="card contact-card">
@@ -1129,20 +715,10 @@
 <!--==========================================
                   SCRIPTS
 ===========================================-->
-<script src="js/vendors/jquery-2.1.3.min.js"></script>
-<script src="js/vendors/bootstrap.min.js"></script>
-<script src="js/vendors/materialize.min.js"></script>
-<script src="js/vendors/markerwithlabel.min.js"></script>
-<script src="js/vendors/retina.min.js"></script>
-<script src="js/vendors/scrollreveal.min.js"></script>
-<script src="js/vendors/swiper.jquery.min.js"></script>
-<script src="js/vendors/jquery.magnific-popup.min.js"></script>
 <script src="js/email-reveal.js"></script>
-<script src="js/quotes.js?v=20260728"></script>
-<script src="https://unpkg.com/globe.gl@2.41.4/dist/globe.gl.min.js"></script>
+<script src="js/quotes.js?v=20261128"></script>
 <script src="js/travel-countries.js?v=20260728u"></script>
-<script src="js/travel-globe.js?v=20260728r"></script>
-<script src="js/custom.js"></script>
+<script src="js/travel-globe.js?v=20261128"></script>
 </body>
 </html>
 
