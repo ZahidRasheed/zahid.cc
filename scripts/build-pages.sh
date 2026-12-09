@@ -10,6 +10,7 @@ mkdir -p "${DIST}"
 
 rsync -a \
   --exclude '.git/' \
+  --exclude '.claude/' \
   --exclude '.github/' \
   --exclude 'dist/' \
   --exclude 'functions/' \

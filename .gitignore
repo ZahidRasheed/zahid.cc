@@ -27,3 +27,6 @@ p.m3u
 # Large leftovers
 *.zip
 *.tar.gz
+
+# Local Claude Code config (paths on this Mac); never commit or serve
+.claude/
