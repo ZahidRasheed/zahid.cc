@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Slides from a talk for C-levels on AI security: why AI pays off only when it works inside your business, and how to give it access safely.">
+<meta property="og:title" content="You bought the chat. Now what? · Zahid Rasheed">
+<meta property="og:description" content="Slides from a talk for C-levels on AI security: why AI pays off only when it works inside your business, and how to give it access safely.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zahid.cc/talks/you-bought-the-chat-v1">
+<title>You bought the chat. Now what? · Zahid Rasheed</title>
+<style>
+/* Talk deck engine. One self-contained file, no build step, opens from file://.
+   Themes: <body data-theme="default|keynote">. Theme tokens live in the THEMES block below; add a theme by adding a block.
+   Fixed 16:9 canvas (1280 x 720) scaled to the window. Everything inside a slide is sized in em,
+   so one --fit value shrinks a dense slide (or grows a sparse one) until it fits. Default palette, no logo. */
+:root{
+  --ink:#1E2622; --dim:#4B5750; --faint:#7E8883; --line:#D5DAD6; --panel:#F3F5F3;
+  --deep:#25322B; --brand:#5A6053; --accent:#2F6F5E;
+  --ok:#2F7D4F; --warn:#A8741A; --bad:#A63D2F; --info:#2F6690;
+  --gapbg:#FFF6DC; --gapline:#B98300; --gapink:#6E4B00;
+  --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif; --mono:Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+.stage{touch-action:pan-y pinch-zoom}
+body{background:#1B221E;font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+a{color:var(--accent)}
+.stage{position:fixed;left:50%;top:50%;width:1280px;height:720px;background:#fff;overflow:hidden;transform-origin:center center;transform:translate(-50%,-50%) scale(var(--s,1));box-shadow:0 14px 48px rgba(0,0,0,.4)}
+.slide{position:absolute;inset:0;visibility:hidden;display:flex;flex-direction:column;padding:2.5em 3.6em 3.5em;font-size:calc(15px * var(--fit,1));line-height:1.45;overflow:hidden;background:#fff}
+.slide.active{visibility:visible}
+.slide.out{display:none}
+
+/* type */
+.eyebrow{margin:0 0 .35em;font-size:.74em;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{margin:0;font-weight:600;letter-spacing:-.02em}
+h2{margin:0 0 .5em;font-size:1.8em;line-height:1.18;font-weight:600;color:var(--deep);letter-spacing:-.012em;max-width:31em}
+h2::after{content:"";display:block;width:2.6em;height:3px;background:var(--accent);margin-top:.5em}
+h3{margin:0 0 .3em;font-size:1.02em;font-weight:650;color:var(--deep)}
+.sub{margin:0 0 .6em;font-size:.95em;color:var(--dim);max-width:60em}
+.lede{font-size:1.1em;color:var(--dim);max-width:40em;margin:0}
+.mono{font-family:var(--mono);font-size:.88em;background:var(--panel);padding:.05em .35em;border-radius:2px}
+strong{color:var(--ink);font-weight:650}
+ul.big{margin:.5em 0 0;padding-left:1.2em;color:var(--dim);line-height:1.5} ul.big li{margin-bottom:.6em}
+
+/* grids, cards, notes, tables, kpi */
+.grid{display:grid;gap:.9em;margin-top:.85em;align-items:stretch}
+.g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--panel);border-top:3px solid var(--deep);padding:.75em 1em .85em;display:flex;flex-direction:column}
+.card p{margin:0;font-size:.92em;color:var(--dim);line-height:1.45} .card p+p{margin-top:.5em}
+.card.ok{border-top-color:var(--ok)} .card.warn{border-top-color:var(--warn)} .card.bad{border-top-color:var(--bad)} .card.accent{border-top-color:var(--accent)}
+.kpi{margin:0 0 .1em;font-size:1.9em;font-weight:600;color:var(--deep);line-height:1.08;font-variant-numeric:tabular-nums}
+.kpi-label{margin:0;font-size:.82em;color:var(--dim);line-height:1.35}
+.note{margin-top:.85em;padding:.6em .95em;background:var(--panel);border-left:4px solid var(--accent);font-size:.9em;color:var(--dim)}
+.note.risk{border-left-color:var(--bad)} .note.good{border-left-color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:.86em;margin-top:.6em}
+th{text-align:left;font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:.4em .7em;border-bottom:2px solid var(--deep)}
+td{padding:.42em .7em;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)} td:first-child{color:var(--ink);font-weight:600} tr:last-child td{border-bottom:none}
+.flow{display:flex;gap:.7em;margin-top:.85em;align-items:stretch}
+.flow .step{flex:1 1 0;background:var(--panel);border-top:3px solid var(--accent);padding:.65em .85em .75em}
+.flow .step .n{font-size:.66em;font-weight:700;letter-spacing:.09em;color:var(--accent);margin-bottom:.3em}
+.flow .step h4{margin:0 0 .22em;font-size:.97em;color:var(--deep)} .flow .step p{margin:0;font-size:.85em;color:var(--dim)}
+.src{margin:auto 0 0;padding-top:.6em;font-size:.7em;color:var(--faint);line-height:1.4}
+.slide > .src:not(:first-child){border-top:1px solid var(--line)}
+
+/* status markers: a dot or ring plus text, never pastel pills */
+.pill{display:inline-flex;align-items:center;gap:.4em;font-size:.76em;font-weight:650;white-space:nowrap;vertical-align:middle}
+.pill::before{content:"";width:.72em;height:.72em;border-radius:50%;background:currentColor;flex:none}
+.m-live{color:var(--ok)} .m-built{color:var(--info)} .m-built::before{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
+.m-dir{color:var(--warn)} .m-dir::before{border-radius:1px;transform:rotate(45deg) scale(.85)}
+.m-not{color:var(--faint)} .m-not::before{background:transparent;box-shadow:inset 0 0 0 1.5px currentColor}
+
+/* gap placeholder: amber and dashed means information is missing. Never invent a number. */
+.gap{display:inline-block;background:var(--gapbg);border:1px dashed var(--gapline);color:var(--gapink);border-radius:2px;padding:0 .45em;font-size:.84em;font-weight:600;line-height:1.5;margin:1px 0}
+.gap::before{content:"GAP · ";font-size:.78em;letter-spacing:.07em;font-weight:760}
+.gap[data-k="num"]::before{content:"NUMBER · "} .gap[data-k="fact"]::before{content:"FACT · "} .gap[data-k="dec"]::before{content:"DECISION · "}
+.gap[data-k="ver"]::before{content:"VERIFY · "} .gap[data-k="own"]::before{content:"OWNER · "} .gap[data-k="date"]::before{content:"DATE · "}
+.kpi .gap{font-size:.5em;vertical-align:middle}
+
+/* audience tags and sources: visible in review, hidden in presentation mode */
+.aud{display:inline-flex;gap:.35em;margin-left:.8em;vertical-align:middle}
+.aud i{font-style:normal;font-size:.82em;font-weight:700;letter-spacing:.06em;padding:0 .45em;border:1px solid var(--line);color:var(--faint);border-radius:2px;text-transform:uppercase}
+body.present .aud, body.present .src{display:none}
+.cust{display:none} body[data-cut="customer"] .cust{display:block}
+body[data-cut="customer"] .gap, body[data-cut="customer"] .src, body[data-cut="customer"] .int, body[data-cut="customer"] .wipbadge{display:none}
+
+/* title slide */
+.slide.title-slide{background:var(--deep);color:#fff;justify-content:center;padding:0 5.2em 2em}
+.title-slide .eyebrow{color:#A9C7BB;margin-bottom:.8em}
+.title-slide h1{font-size:3.3em;line-height:1.07;max-width:14em;margin:0 0 .5em;color:#fff}
+.title-slide .lede{color:#D3DFD9;max-width:36em} .title-slide .lede strong{color:#fff}
+.title-slide .byline{margin-top:2.2em;font-size:.8em;color:#9DB5AB}
+
+/* chrome: progress, section bar, page counter, gear */
+.progress{position:absolute;top:0;left:0;height:3px;background:var(--accent);z-index:6;transition:width .18s ease}
+.chrome{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 54px;font-size:11.5px;color:var(--faint);z-index:5}
+.chrome::before{content:"";position:absolute;top:0;left:54px;right:54px;height:1px;background:var(--line)}
+.chrome .brandmark{letter-spacing:.1em;text-transform:uppercase;font-weight:650}
+.chrome .tools{display:flex;align-items:center;gap:4px}
+.chrome button{font:inherit;font-size:14px;background:transparent;border:1px solid transparent;color:inherit;border-radius:3px;padding:3px 8px;cursor:pointer;line-height:1}
+.chrome button:hover,.chrome .gear[aria-expanded="true"]{border-color:var(--line);color:var(--deep)}
+.chrome .count{min-width:52px;text-align:center;font-variant-numeric:tabular-nums}
+.secnav{display:flex;gap:2px;align-items:center}
+.secnav a{padding:3px 9px;border-radius:3px;color:inherit;cursor:pointer;white-space:nowrap;border:1px solid transparent}
+.secnav a:hover{border-color:var(--line);color:var(--deep)} .secnav a.on{background:var(--deep);color:#fff;font-weight:650}
+.stage.on-dark .chrome{color:#8FA89D} .stage.on-dark .chrome::before{background:rgba(255,255,255,.16)}
+.stage.on-dark .chrome button:hover,.stage.on-dark .chrome .gear[aria-expanded="true"],.stage.on-dark .secnav a:hover{border-color:rgba(255,255,255,.3);color:#fff}
+.stage.on-dark .secnav a.on{background:#fff;color:var(--deep)}
+
+/* settings panel (opens above the gear) */
+.settings{position:fixed;right:16px;bottom:16px;width:300px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:14px 16px 12px;box-shadow:0 14px 36px rgba(0,0,0,.32);z-index:50;font:13px/1.45 var(--sans);color:var(--dim)}
+.settings[hidden]{display:none}
+.settings h4{margin:0 0 7px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.settings .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.settings .opts button{display:flex;justify-content:space-between;gap:6px;font:inherit;color:var(--dim);padding:6px 9px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:pointer}
+.settings .opts button span{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+.settings .opts button:hover{border-color:var(--accent);color:var(--accent)}
+.settings .opts button.on{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:650} .settings .opts button.on span{color:#B9CCC3}
+.settings label{display:flex;align-items:center;gap:8px;cursor:pointer;padding:9px 0;border-top:1px solid var(--line)}
+.settings .hint{margin:-4px 0 10px;font-size:11.5px;color:var(--faint);line-height:1.4}
+
+/* slide status badge (review view only) */
+.wipbadge{position:absolute;top:1.05em;right:1.4em;z-index:4;display:none;font-size:.7em;font-weight:780;letter-spacing:.1em;padding:.15em .6em;border:1.5px solid var(--gapline);background:var(--gapbg);color:var(--gapink);border-radius:2px}
+body.view-all .slide[data-status="wip"] .wipbadge{display:block}
+
+/* ---------- interactive blocks (class "ix"): all states live in the HTML, JS only switches which is visible ---------- */
+.ix button{font:inherit;color:inherit;text-align:left;cursor:pointer}
+.ix button:focus-visible,.ix input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ix-bar{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin:.1em 0 .45em}
+.ix-bar .lab{font-size:.74em;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.ix-switch{display:inline-flex;border:1px solid var(--line);border-radius:4px;padding:2px;gap:2px;background:#fff}
+.ix-switch button{border:0;background:transparent;padding:.28em .95em;font-size:.82em;font-weight:650;color:var(--dim);border-radius:3px}
+.ix-switch button[aria-pressed="true"]{background:var(--deep);color:#fff}
+.ix-hint{font-size:.78em;color:var(--faint)}
+/* pick-and-explain: a list of rows on the left, one detail panel on the right */
+.ix-map{display:grid;grid-template-columns:1.2fr 1fr;gap:1em;align-items:start}
+.ix-rows{display:flex;flex-direction:column;gap:.34em}
+.ix-row{display:grid;grid-template-columns:8.8em 1fr;gap:.7em;align-items:start;width:100%;background:var(--panel);border:0;border-left:4px solid var(--line);padding:.4em .7em}
+.ix-row:hover{border-left-color:var(--faint)}
+.ix-row[aria-pressed="true"]{border-left-color:var(--accent);background:#E6EFEA}
+.ix-row .nm{font-weight:650;color:var(--deep);font-size:.86em;line-height:1.25;display:flex;flex-direction:column;gap:.15em}
+.ix-row .tx{font-size:.8em;color:var(--dim);line-height:1.35}
+.ix-panels{display:grid} /* panels share one grid cell, so the slide height never changes on click */
+.ix-panel{grid-area:1/1;background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);padding:.7em .95em .8em}
+.ix-panel:not(.on){visibility:hidden}
+.ix-panel h3{margin:0 0 .3em;font-size:1.05em}
+.ix-panel .k{margin:.55em 0 .1em;font-size:.64em;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.ix-panel p{margin:0;font-size:.82em;color:var(--dim);line-height:1.4}
+/* today / target switch: .t-today shows by default, .t-target when the block has class mode-target */
+.ix:not(.mode-target) .t-target,.ix.mode-target .t-today{display:none!important}
+/* card picker: three big cards on top, a detail panel below */
+.es-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:.5em}
+.es-card{background:var(--panel);border:0;border-top:3px solid var(--line);padding:.6em .85em .7em;width:100%}
+.es-card:hover{border-top-color:var(--faint)} .es-card[aria-pressed="true"]{border-top-color:var(--accent);background:#E6EFEA}
+.es-card .rb{font-size:.64em;letter-spacing:.1em;font-weight:760;text-transform:uppercase;color:var(--accent)}
+.es-card h3{margin:.15em 0;font-size:1em} .es-card p{margin:0;font-size:.8em;color:var(--dim)}
+.es-panels{display:grid;margin-top:.7em}
+.es-panel{grid-area:1/1;display:grid;grid-template-columns:1fr 1fr;gap:.1em 1.4em;align-content:start;background:#fff;border:1px solid var(--line);padding:.55em .95em .7em}
+.es-panel:not(.on){visibility:hidden}
+.es-panel .k{margin:.5em 0 .1em;font-size:.64em;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:700} .es-panel p{margin:0;font-size:.82em;color:var(--dim)}
+/* slider model: two sliders move a bar, a sentence explains the result */
+.ix-cash{display:grid;grid-template-columns:1fr 1.15fr;gap:1em;align-items:start}
+.ix-lab{display:flex;justify-content:space-between;align-items:baseline;font-size:.86em;color:var(--dim);margin-top:.7em} .ix-lab b{color:var(--deep);font-variant-numeric:tabular-nums}
+.ix input[type=range]{width:100%;accent-color:var(--accent);margin:.25em 0 0}
+.ix-presets{display:flex;flex-wrap:wrap;gap:.4em;margin-top:.8em}
+.ix-presets button{border:1px solid var(--line);background:#fff;border-radius:4px;padding:.28em .7em;font-size:.78em;color:var(--dim)} .ix-presets button:hover{border-color:var(--accent);color:var(--accent)}
+.bar-row{margin-top:.55em} .bar-row .bl{font-size:.82em;color:var(--dim);display:flex;justify-content:space-between;gap:1em} .bar-row .bl b{font-variant-numeric:tabular-nums;color:var(--deep)}
+.bar{position:relative;height:1.5em;background:#fff;border:1px solid var(--line);margin-top:.25em}
+.bar .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--faint)}
+.bar i{position:absolute;top:2px;bottom:2px;background:var(--ok);transition:width .15s,left .15s} .bar i.neg{background:var(--bad)}
+
+/* step reveal: add class "pop" and style="--d:N" to any element or SVG group */
+@keyframes pop{from{opacity:0}to{opacity:1}}
+.slide.active .pop{animation:pop .55s ease both;animation-delay:calc(var(--d,0) * .32s)}
+/* line draw: add class="draw" and pathLength="1" to an SVG path; it draws itself when the slide opens */
+@keyframes draw{to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .draw{animation:draw 2.4s ease-in forwards;animation-delay:calc(var(--d,0) * .32s)}
+@media (prefers-reduced-motion:reduce){.slide.active .pop{animation:none}.draw{stroke-dashoffset:0}.slide.active .draw{animation:none}}
+
+/* figures: inline SVG on a warm panel. Colors for SVG: slate #31495B, terracotta #CD5C4E, sage #5A6053, cream #FAF8F1 */
+.fig{margin:.5em 0 0;flex:1 1 auto;min-height:0;background:#FAF8F1;border:1px solid #E9E8DC;border-radius:6px;padding:.5em .6em .3em;display:flex;flex-direction:column}
+.fig svg{display:block;width:100%;flex:1 1 auto;min-height:0} .fig figcaption{font-size:.8em;color:var(--dim);padding:.35em .3em 0}
+.fig .t{font:600 15px var(--sans);fill:#242424} .fig .ts{font:500 12.5px var(--sans);fill:#5A6053} .fig .tw{font:700 16px var(--sans);fill:#fff}
+.fig .f-card{fill:#fff;stroke:#31495B;stroke-width:2.5} .fig .f-slate{fill:#31495B} .fig .f-terra{fill:#CD5C4E} .fig .f-sage{fill:#5A6053}
+.fig .ar{fill:none;stroke:#5A6053;stroke-width:2.5;marker-end:url(#ah)}
+
+/* ================= THEMES ================= */
+/* default = the :root tokens above (board and steering-group decks). keynote = big-text stage talks. */
+body[data-theme="keynote"]{
+  --ink:#151515; --dim:#3F3F3F; --faint:#8C8A85; --line:#E4E0D6; --panel:#F3EFE6;
+  --deep:#151515; --brand:#5B5B5B; --accent:#D6362B;
+  --kbg:#FBFAF6; --kdark:#141414;
+  --sans:"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  background:#0E0E0E;
+}
+body[data-theme="keynote"] .stage, body[data-theme="keynote"] .slide{background:var(--kbg)}
+body[data-theme="keynote"] .slide.title-slide{background:var(--kdark)}
+body[data-theme="keynote"] .title-slide .eyebrow{color:var(--accent)} body[data-theme="keynote"] .title-slide .lede{color:#E8E5DD;font-size:1.6em} body[data-theme="keynote"] .title-slide .byline{color:#A8A59D;font-size:1em}
+body[data-theme="keynote"] .title-slide h1{font-size:3.8em;max-width:13em}
+body[data-theme="keynote"] .chrome .brandmark, body[data-theme="keynote"] .secnav{display:none}
+body[data-theme="keynote"] .chrome{justify-content:flex-end}
+body[data-theme="keynote"].present .chrome{opacity:0;transition:opacity .2s}
+body[data-theme="keynote"].present .chrome:hover{opacity:1}
+body[data-theme="keynote"] .progress{height:4px}
+body[data-theme="keynote"] h2{font-size:2.1em}
+/* keynote keeps sources on screen (small) because stats must be credible from the back row */
+body[data-theme="keynote"].present .src{display:block}
+body[data-theme="keynote"] .src{font-size:.78em;text-align:center;border-top:0!important}
+.big > .src,.num > .src{position:absolute;left:3em;right:3em;bottom:3.6em;margin:0;padding:0}
+.media > .src{margin:.5em 0 0;padding:0}
+
+/* ================= KEYNOTE PATTERNS ================= */
+/* big: one statement, centred. The slide is the speaker's prompt, so the words ARE the cue. */
+.slide.big{justify-content:center;align-items:center;text-align:center;padding:2.5em 4.5em 3.6em}
+.big .say{margin:0;font-size:3.3em;font-weight:700;line-height:1.12;letter-spacing:-.022em;max-width:15.5em;color:var(--deep)}
+.big .say.l{font-size:4.4em} .big .say.s{font-size:2.5em}
+.big .small{margin:.8em 0 0;font-size:1.6em;color:var(--dim);max-width:34em;line-height:1.4}
+.big .kick{margin:0 0 .9em;font-size:.9em;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.em{color:var(--accent)}
+.strike{text-decoration:line-through;text-decoration-thickness:.09em;text-decoration-color:var(--accent);color:var(--faint)}
+/* dark: inverted big slide for turning points */
+.slide.dark{background:var(--kdark,#141414)!important}
+.dark .say,.dark h2{color:#fff} .dark .small{color:#C9C6BE} .dark .src{color:#8C8A85}
+/* num: one huge number, one line of meaning, a source */
+.slide.num{justify-content:center;align-items:center;text-align:center}
+.num .n{margin:0;font-size:8em;font-weight:800;line-height:.95;letter-spacing:-.04em;color:var(--accent);font-variant-numeric:tabular-nums}
+.num .say{margin:.25em 0 0;font-size:2em;font-weight:650;line-height:1.2;max-width:22em;color:var(--deep)}
+.num .small{margin:.5em 0 0;font-size:1.4em;color:var(--dim)}
+/* list: up to 3 short lines, big */
+.slide.list{justify-content:center;padding-left:6em;padding-right:6em}
+.list ol,.list ul{margin:0;padding:0;list-style:none;counter-reset:k}
+.list li{font-size:2.2em;font-weight:650;line-height:1.2;margin:.38em 0;color:var(--deep);counter-increment:k;display:flex;gap:.6em;align-items:baseline}
+.list ol li::before{content:counter(k);color:var(--accent);font-weight:800;min-width:.8em}
+.list li span{font-weight:400;color:var(--dim);font-size:.62em}
+/* two: two columns of short big lines (growing vs shrinking) */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:2.4em;margin-top:.6em;flex:1;align-content:center}
+.two h3{font-size:1.3em;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5em}
+.two ul{margin:0;padding:0;list-style:none} .two li{font-size:1.45em;line-height:1.25;padding:.28em 0;border-bottom:1px solid var(--line);color:var(--deep)}
+.two li.new{border-bottom:0;color:var(--accent);font-weight:650}
+/* media: full image or gif. If the file is missing, a dashed MEDIA slot says what to add and where. */
+.slide.media{padding:1.6em 2.2em 3.2em;justify-content:center;align-items:center}
+.media .slot{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.media .slot img,.media .slot video{max-width:100%;max-height:100%;object-fit:contain}
+.media .cap{margin:.6em 0 0;font-size:1.5em;font-weight:650;color:var(--deep);text-align:center}
+.need{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;width:80%;height:80%;border:3px dashed var(--gapline);background:var(--gapbg);color:var(--gapink);border-radius:8px;text-align:center;padding:1em}
+.need b{font-size:1.4em} .need code{font-size:1em}
+body.present .need{border-color:var(--line);background:var(--panel);color:var(--faint)}
+/* figure slide in keynote: small title, big figure */
+body[data-theme="keynote"] .fig{background:transparent;border:0;padding:0}
+.fig .tl{font:700 22px var(--sans);fill:#151515} .fig .tm{font:600 17px var(--sans);fill:#3F3F3F} .fig .tx2{font:500 15px var(--sans);fill:#6B6B6B}
+.fig .k-accent{fill:#D6362B} .fig .k-ink{fill:#151515} .fig .k-soft{fill:#F3EFE6;stroke:#151515;stroke-width:2.5} .fig .k-line{fill:none;stroke:#151515;stroke-width:2.5}
+.fig .k-dash{fill:none;stroke:#8C8A85;stroke-width:2;stroke-dasharray:6 6}
+.fig .ark{fill:none;stroke:#151515;stroke-width:2.5;marker-end:url(#ahk)}
+/* talking points (debug): <aside class="note"> inside a slide; shown in a bar at the bottom when enabled (settings or key T) */
+.slide .note{display:none}
+.cue{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;padding:12px 28px 14px;background:rgba(20,20,20,.92);color:#F3EFE6;font:500 19px/1.4 var(--sans);border-top:3px solid var(--accent)}
+.cue b{color:var(--accent);font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-right:12px}
+.cue .tip{color:#C9C6BE;font-size:16px} .cue .say{display:block;margin-top:6px;color:#fff;font-size:21px;line-height:1.4} .cue .say::before{content:"SAY  ";color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em}
+body.cues .cue{display:block}
+/* blackout (clicker "blank screen" button: B or .) */
+.blackout{position:fixed;inset:0;background:#000;z-index:100;display:none} body.black .blackout{display:block}
+
+@media print{
+  @page{size:13.333in 7.5in;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  .stage{position:static;transform:none;box-shadow:none;width:auto;height:auto;overflow:visible}
+  .slide{position:relative;visibility:visible;width:13.333in;height:7.5in;page-break-after:always;break-after:page}
+  .slide.out{display:none} .chrome,.progress,.settings,.cue{display:none!important}
+  .draw{stroke-dashoffset:0!important;animation:none!important} .pop{animation:none!important;opacity:1!important}
+}
+</style>
+</head>
+<body data-theme="keynote">
+<div class="blackout"></div>
+<div class="cue" id="cue" aria-live="polite"></div>
+<main class="stage" id="stage">
+<div class="progress"></div>
+
+<!-- shared SVG parts (arrow head). Zero-size, not display:none, so references resolve. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5A6053"/></marker>
+  <marker id="ahk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#151515"/></marker>
+</defs></svg>
+
+<!-- SLIDES:START -->
+<section class="slide big dark" data-aud="all" data-status="ready" data-nav="open" data-nav-label="Opening">
+  <figure class="fig" style="flex:0 0 auto;width:20%;margin:0 auto 1.6em"><svg viewBox="380 0 420 170" role="img" aria-label="Three people, two with a hand up"><g class="pop" style="--d:1.00"><circle cx="450" cy="70" r="22" fill="#FFFFFF"/><path d="M410 156 Q410 102 450 102 Q490 102 490 156 Z" fill="#FFFFFF"/><path d="M478 114 L496 44" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><circle cx="498" cy="34" r="10" fill="#FFFFFF"/></g><g class="pop" style="--d:1.25"><circle cx="590" cy="70" r="22" fill="#FFFFFF"/><path d="M550 156 Q550 102 590 102 Q630 102 630 156 Z" fill="#FFFFFF"/><path d="M618 114 L636 44" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><circle cx="638" cy="34" r="10" fill="#FFFFFF"/></g><g class="pop" style="--d:1.50"><circle cx="730" cy="70" r="22" fill="#55534F"/><path d="M690 156 Q690 102 730 102 Q770 102 770 156 Z" fill="#55534F"/></g></svg></figure>
+  <p class="say">Hands up if your company<br>has an AI chat.</p>
+  <p class="small" style="visibility:hidden;font-weight:700">Keep it up if you can say what it earned you.</p>
+</section>
+
+<section class="slide big dark" data-aud="all" data-status="ready" data-nav="open">
+  <figure class="fig" style="flex:0 0 auto;width:20%;margin:0 auto 1.6em"><svg viewBox="380 0 420 170" role="img" aria-label="One hand goes down; one stays up"><g><circle cx="450" cy="70" r="22" fill="#55534F"/><path d="M410 156 Q410 102 450 102 Q490 102 490 156 Z" fill="#55534F"/></g><g><circle cx="590" cy="70" r="22" fill="#FFFFFF"/><path d="M550 156 Q550 102 590 102 Q630 102 630 156 Z" fill="#FFFFFF"/><path d="M618 114 L636 44" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><circle cx="638" cy="34" r="10" fill="#FFFFFF"/></g><g><circle cx="730" cy="70" r="22" fill="#55534F"/><path d="M690 156 Q690 102 730 102 Q770 102 770 156 Z" fill="#55534F"/></g></svg></figure>
+  <p class="say">Hands up if your company<br>has an AI chat.</p>
+  <p class="small pop" style="--d:0;color:#fff;font-weight:700">Keep it up if you can say what it earned you.</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="open">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#DDD8CD"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#DDD8CD"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="14.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="25.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <p style="margin:0 0 .45em;font:800 .8em var(--sans);letter-spacing:.18em;color:#D6362B">TODAY</p>
+  <h2 style="margin-bottom:.2em">AI pays off when it works inside your business.<br><span style="color:var(--accent)">So it needs access, safely.</span></h2>
+  <figure class="fig"><svg viewBox="0 0 1180 440" role="img" aria-label="A staircase of three steps. Step 1, chat for everyone: it answers and sees what you paste in, one key. Step 2, first agents: it checks and reads your systems, read-only first, two keys. Step 3, agents at scale: it acts and touches customers, money and production, three keys. Most companies are on step 1."><g class="pop" style="--d:1"><rect x="40" y="290" width="355" height="140" rx="12" fill="#151515"/><circle cx="76" cy="330" r="18" fill="#D6362B"/><text x="76" y="337" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">1</text><text x="106" y="339" text-anchor="start" style="font:800 26px var(--sans);fill:#fff">Chat for everyone</text><text x="70" y="382" text-anchor="start" style="font:800 22px var(--sans);fill:#fff">It answers.</text><circle cx="347" cy="375" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M354 375 H 368 M363 375 V 381 M368 375 V 381" stroke="#F2C94C" stroke-width="3" fill="none"/><text x="70" y="410" text-anchor="start" style="font:600 18px var(--sans);fill:#C9C6BE">Sees what you paste in.</text></g><g class="pop" style="--d:2"><rect x="415" y="190" width="355" height="240" rx="12" fill="#F3EFE6"/><circle cx="451" cy="230" r="18" fill="#D6362B"/><text x="451" y="237" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">2</text><text x="481" y="239" text-anchor="start" style="font:800 26px var(--sans);fill:#151515">First agents</text><text x="445" y="282" text-anchor="start" style="font:800 22px var(--sans);fill:#151515">It checks.</text><circle cx="722" cy="275" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M729 275 H 743 M738 275 V 281 M743 275 V 281" stroke="#151515" stroke-width="3" fill="none"/><circle cx="684" cy="275" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M691 275 H 705 M700 275 V 281 M705 275 V 281" stroke="#151515" stroke-width="3" fill="none"/><text x="445" y="310" text-anchor="start" style="font:600 18px var(--sans);fill:#6E6B65">Reads your systems,</text><text x="445" y="334" text-anchor="start" style="font:600 18px var(--sans);fill:#6E6B65">read-only first.</text></g><g class="pop" style="--d:3"><rect x="790" y="90" width="355" height="340" rx="12" fill="#F3EFE6"/><circle cx="826" cy="130" r="18" fill="#D6362B"/><text x="826" y="137" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">3</text><text x="856" y="139" text-anchor="start" style="font:800 26px var(--sans);fill:#151515">Agents at scale</text><text x="820" y="182" text-anchor="start" style="font:800 22px var(--sans);fill:#151515">It acts.</text><circle cx="1097" cy="175" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M1104 175 H 1118 M1113 175 V 181 M1118 175 V 181" stroke="#151515" stroke-width="3" fill="none"/><circle cx="1059" cy="175" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M1066 175 H 1080 M1075 175 V 181 M1080 175 V 181" stroke="#151515" stroke-width="3" fill="none"/><circle cx="1021" cy="175" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M1028 175 H 1042 M1037 175 V 181 M1042 175 V 181" stroke="#151515" stroke-width="3" fill="none"/><text x="820" y="210" text-anchor="start" style="font:600 18px var(--sans);fill:#6E6B65">Touches customers,</text><text x="820" y="234" text-anchor="start" style="font:600 18px var(--sans);fill:#6E6B65">money, production.</text></g><circle cx="52" cy="40" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M59 40 H 73 M68 40 V 46 M73 40 V 46" stroke="#151515" stroke-width="3" fill="none"/><text x="84" y="47" text-anchor="start" style="font:700 18px var(--sans);fill:#6E6B65">= access AI gets</text><g class="pop" style="--d:5"><text x="217" y="216" text-anchor="middle" style="font:800 18px var(--sans);fill:#D6362B;letter-spacing:.1em">MOST COMPANIES ARE HERE</text><path d="M205 236 L229 236 L217 262 Z" fill="#D6362B"/></g></svg></figure>
+</section>
+
+<section class="slide num" data-aud="all" data-status="ready" data-nav="open">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#DDD8CD"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#DDD8CD"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="25.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <p class="kick" style="margin:0 0 .4em;font-size:.9em;letter-spacing:.16em;font-weight:700;color:var(--dim)">WHY MOVE BEYOND CHAT?</p>
+  <p class="n">+13%</p>
+  <p class="say">The 1 in 10 Danish firms that build AI into their work grew sales 13% more.</p>
+  <p class="small">Most firms only experiment. And it’s a link, not proof.</p>
+  <p class="src">Dansk Industri, Sep 2026</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="open">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#DDD8CD"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#DDD8CD"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#D6362B"/></svg>
+  <h2>AI is a big field. This talk is about one part: language models.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="AI as nested circles: artificial intelligence (chess computers, route planning) holds machine learning (spam filters, sales forecasts), which holds generative AI (makes text, images, video), which holds, in red, the LLM: the large language model."><g class="pop" style="--d:1"><ellipse cx="300" cy="240" rx="285" ry="225" fill="#F3EFE6"/><text x="300" y="58" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Artificial intelligence</text><text x="300" y="82" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">chess computers, route planning</text></g><g class="pop" style="--d:2"><ellipse cx="300" cy="286" rx="225" ry="172" fill="#E7E1D4"/><text x="300" y="152" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Machine learning</text><text x="300" y="176" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">spam filters, sales forecasts</text></g><g class="pop" style="--d:3"><ellipse cx="300" cy="329" rx="165" ry="122" fill="#D9D1C0"/><text x="300" y="244" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Generative AI</text><text x="300" y="268" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">makes text, images, video</text></g><g class="pop" style="--d:4"><ellipse cx="300" cy="374" rx="100" ry="70" fill="#D6362B"/><text x="300" y="372" text-anchor="middle" style="font:800 32px var(--sans);fill:#fff">LLM</text><text x="300" y="398" text-anchor="middle" style="font:700 15px var(--sans);fill:#fff">large language model</text></g></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 60 50" style="width:2.2em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="46" rx="10" fill="#D6362B"/><path d="M14 17 H46 M14 27 H46 M14 37 H34" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B">WHAT IS AN LLM?</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">A large language model: AI trained on huge amounts of text, so it reads and writes. The engine inside ChatGPT, Copilot and Claude.</p></div><div class="pop" style="--d:6;background:#FCEDEA;border:2px solid #FCEDEA;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B;margin:0 0 .5em">IN THIS TALK</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">“AI” means the LLM.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65">Later I call it “the model”.</p></div></div>
+  </div>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step1" data-nav-label="Step 1">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#D6362B"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#DDD8CD"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="14.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><p class="kick" style="margin:0;font-size:.85em;letter-spacing:.16em;font-weight:700;color:var(--dim)">STEP 1 OF 3 · CHAT FOR EVERYONE</p><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>AI chat alone is a brilliant new hire on day one.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="An AI chat. Asked whether our biggest customer will renew, it gives a confident, generic guess: most customers renew when they are happy; send an offer a month before. No source."><rect x="10" y="10" width="580" height="460" rx="22" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><circle cx="50" cy="44" r="21" fill="#2E8B4E"/><text x="50" y="49.4" text-anchor="middle" style="font:800 15px var(--sans);fill:#fff">AI</text><text x="82" y="40" text-anchor="start" style="font:800 19px var(--sans);fill:#151515">AI assistant</text><circle cx="87" cy="57" r="5" fill="#3FA463"/><text x="98" y="62" text-anchor="start" style="font:600 14px var(--sans);fill:#6E6B65">online</text><path d="M10 78 H590" stroke="#E4E0D6" stroke-width="2"/><g class="pop" style="--d:1"><path d="M172 96 H548 Q570 96 570 118 V152 Q570 152 570 152 H172 Q150 152 150 130 V118 Q150 96 172 96 Z" fill="#151515"/><text x="360" y="131" text-anchor="middle" style="font:700 21px var(--sans);fill:#fff">Will our biggest customer renew?</text><text x="570" y="172" text-anchor="end" style="font:600 13px var(--sans);fill:#B9B5AC">You · 09:41</text></g><g class="pop" style="--d:2"><circle cx="44" cy="200" r="17" fill="#2E8B4E"/><text x="44" y="204.32" text-anchor="middle" style="font:800 12px var(--sans);fill:#fff">AI</text><path d="M72 184 H538 Q560 184 560 206 V356 Q560 378 538 378 H94 Q72 378 72 356 V184 Q72 184 72 184 Z" fill="#F3EFE6"/><text x="96" y="216" text-anchor="start" style="font:600 22px var(--sans);fill:#151515">Most customers renew when they’re</text><text x="96" y="246" text-anchor="start" style="font:600 22px var(--sans);fill:#151515">happy. Send a friendly offer a</text><text x="96" y="276" text-anchor="start" style="font:600 22px var(--sans);fill:#151515">month before the contract ends.</text><text x="96" y="306" text-anchor="start" style="font:600 22px var(--sans);fill:#151515">Most likely, they’ll stay.</text><rect x="96" y="324" width="150" height="38" rx="19" fill="#fff" stroke="#B9B5AC" stroke-width="2" stroke-dasharray="6 5"/><text x="171" y="349" text-anchor="middle" style="font:700 17px var(--sans);fill:#6E6B65">No source</text></g><rect x="30" y="414" width="490" height="44" rx="22" fill="#F7F5F0" stroke="#E4E0D6" stroke-width="2"/><text x="56" y="442" text-anchor="start" style="font:600 17px var(--sans);fill:#B9B5AC">Message AI assistant…</text><circle cx="552" cy="436" r="22" fill="#151515"/><path d="M552 446 V427 M543 435 L552 426 L561 435" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 60 50" style="width:2.2em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#151515"/><path d="M14 36 L10 48 L26 36 Z" fill="#151515"/><circle cx="18" cy="20" r="3.5" fill="#fff"/><circle cx="30" cy="20" r="3.5" fill="#fff"/><circle cx="42" cy="20" r="3.5" fill="#fff"/></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#151515">WHAT IS AI CHAT?</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">A general AI you type questions into. It learned from public text, not from your company.</p></div><div class="pop" style="--d:6;background:#FCEDEA;border:2px solid #FCEDEA;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B;margin:0 0 .5em">THE GAP</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">It knows nothing about you.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65">A confident guess: no source, no contract.</p></div></div>
+  </div>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step1">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#D6362B"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#DDD8CD"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#D6362B"/></svg>
+  <h2>Chat makes people faster. It doesn’t change the work.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 360" role="img" aria-label="Chat gives you faster writing and quick summaries. Chat can't know your business (no knowledge base), check your systems (no tools) or work your way (no skills): three empty slots that step two fills."><g class="pop" style="--d:1"><rect x="30" y="10" width="370" height="340" rx="22" fill="#EAF4ED"/><text x="62" y="58" text-anchor="start" style="font:800 17px var(--sans);fill:#2E8B4E;letter-spacing:.14em">CHAT GIVES YOU</text><rect x="62" y="96" width="306" height="170" rx="26" fill="#2E8B4E"/><path d="M104 264 L92 312 L150 264 Z" fill="#2E8B4E"/><circle cx="102" cy="146" r="17" fill="#fff"/><path d="M94 146 l5 6 l11 -12" stroke="#2E8B4E" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="134" y="155" text-anchor="start" style="font:800 26px var(--sans);fill:#fff">Faster writing</text><circle cx="102" cy="214" r="17" fill="#fff"/><path d="M94 214 l5 6 l11 -12" stroke="#2E8B4E" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="134" y="223" text-anchor="start" style="font:800 26px var(--sans);fill:#fff">Quick summaries</text></g><rect x="430" y="10" width="720" height="340" rx="22" fill="#F3EFE6"/><text x="462" y="58" text-anchor="start" style="font:800 17px var(--sans);fill:#D6362B;letter-spacing:.14em">CHAT CAN’T</text><g class="pop" style="--d:2"><rect x="462" y="96" width="200" height="120" rx="14" fill="#D6362B" fill-opacity=".08" stroke="#D6362B" stroke-width="3" stroke-dasharray="9 7"/><text x="562" y="164" text-anchor="middle" style="font:800 22px var(--sans);fill:#D6362B;opacity:.45">Handbook</text><text x="562" y="262" text-anchor="middle" style="font:800 21px var(--sans);fill:#151515">Know your business</text><text x="562" y="292" text-anchor="middle" style="font:700 17px var(--sans);fill:#D6362B">no knowledge base</text></g><g class="pop" style="--d:3"><rect x="692" y="96" width="200" height="120" rx="14" fill="#1F5FAD" fill-opacity=".08" stroke="#1F5FAD" stroke-width="3" stroke-dasharray="9 7"/><text x="792" y="164" text-anchor="middle" style="font:800 22px var(--sans);fill:#1F5FAD;opacity:.45">Keycard</text><text x="792" y="262" text-anchor="middle" style="font:800 21px var(--sans);fill:#151515">Check your systems</text><text x="792" y="292" text-anchor="middle" style="font:700 17px var(--sans);fill:#D6362B">no tools</text></g><g class="pop" style="--d:4"><rect x="922" y="96" width="200" height="120" rx="14" fill="#B07D00" fill-opacity=".08" stroke="#B07D00" stroke-width="3" stroke-dasharray="9 7"/><text x="1022" y="164" text-anchor="middle" style="font:800 22px var(--sans);fill:#B07D00;opacity:.45">Playbook</text><text x="1022" y="262" text-anchor="middle" style="font:800 21px var(--sans);fill:#151515">Work your way</text><text x="1022" y="292" text-anchor="middle" style="font:700 17px var(--sans);fill:#D6362B">no skills</text></g></svg></figure>
+  <p class="pop" style="--d:6;display:table;margin:.7em auto 0;padding:.35em 1em;border:2px solid var(--accent);border-radius:14px;background:#FCEDEA;font-size:1.2em;font-weight:700">And people paste customer data into it <span style="color:var(--accent)">anyway.</span></p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2" data-nav-label="Step 2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="14.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="25.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="36.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="47.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="58.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="69.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><p class="kick" style="margin:0;font-size:.85em;letter-spacing:.16em;font-weight:700;color:var(--dim)">STEP 2 OF 3 · FIRST AGENTS</p><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>Step two is building an agent: AI that gets work done.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="One box, the AI agent: the model, plus knowledge (a handbook, your facts), tools (a keycard, your systems) and skills (a playbook, your way)."><rect x="20" y="34" width="560" height="420" rx="26" fill="#FDF3F1" stroke="#D6362B" stroke-width="3"/><rect x="44" y="14" width="170" height="40" rx="20" fill="#D6362B"/><text x="129" y="41" text-anchor="middle" style="font:800 17px var(--sans);fill:#fff;letter-spacing:.14em">AI AGENT</text><g class="pop" style="--d:1"><circle cx="135" cy="190" r="32" fill="#2E8B4E"/><path d="M75 305 Q75 232 135 232 Q195 232 195 305 Z" fill="#2E8B4E"/><text x="135" y="352" text-anchor="middle" style="font:800 22px var(--sans);fill:#2E8B4E">The model</text></g><text x="224" y="262" text-anchor="middle" style="font:800 46px var(--sans);fill:#B9B5AC">+</text><g class="pop" style="--d:2"><rect x="256" y="110" width="150" height="60" rx="8" fill="#D6362B"/><rect x="256" y="110" width="16" height="60" rx="6" fill="#00000033"/><rect x="396" y="118" width="6" height="44" fill="#FFFFFFCC"/><text x="337.0" y="148.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Handbook</text><text x="422" y="137" text-anchor="start" style="font:800 23px var(--sans);fill:#D6362B">Knowledge</text><text x="422" y="163" text-anchor="start" style="font:600 17px var(--sans);fill:#6E6B65">your facts</text></g><g class="pop" style="--d:3"><rect x="256" y="220" width="150" height="60" rx="12" fill="#1F5FAD"/><rect x="313.0" y="228" width="36" height="8" rx="4" fill="#fff"/><text x="331.0" y="264.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Keycard</text><text x="422" y="247" text-anchor="start" style="font:800 23px var(--sans);fill:#1F5FAD">Tools</text><text x="422" y="273" text-anchor="start" style="font:600 17px var(--sans);fill:#6E6B65">your systems</text></g><g class="pop" style="--d:4"><rect x="256" y="330" width="150" height="60" rx="8" fill="#E8A400"/><rect x="303.0" y="320" width="56" height="20" rx="5" fill="#151515"/><text x="331.0" y="372.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Playbook</text><text x="422" y="357" text-anchor="start" style="font:800 23px var(--sans);fill:#B07D00">Skills</text><text x="422" y="383" text-anchor="start" style="font:600 17px var(--sans);fill:#6E6B65">your way</text></g></svg></figure>
+  <div style="display:flex;flex-direction:column;justify-content:center"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1.4em 1.5em"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .7em"><svg viewBox="0 0 60 56" style="width:2.2em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="8" y="16" width="44" height="38" rx="10" fill="#D6362B"/><circle cx="23" cy="34" r="5" fill="#fff"/><circle cx="37" cy="34" r="5" fill="#fff"/><path d="M30 16 V 7" stroke="#D6362B" stroke-width="3"/><circle cx="30" cy="5" r="4" fill="#D6362B"/></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B">WHAT IS AN AI AGENT?</span></div><p style="margin:0;font:700 1.35em/1.4 var(--sans);color:#151515">Chat answers. An agent does the job: it plans, does the work, and asks for your yes.</p></div></div>
+  </div>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="25.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="36.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="47.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="58.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="69.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>Give AI a knowledge base: it answers from your facts.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="The same question with a knowledge base: they can cancel until 1 March, six months' notice before renewal, with the source: renewal contract, clause 14.2."><rect x="10" y="10" width="580" height="460" rx="22" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><circle cx="50" cy="44" r="21" fill="#2E8B4E"/><text x="50" y="49.4" text-anchor="middle" style="font:800 15px var(--sans);fill:#fff">AI</text><text x="82" y="40" text-anchor="start" style="font:800 19px var(--sans);fill:#151515">AI assistant</text><circle cx="87" cy="57" r="5" fill="#3FA463"/><text x="98" y="62" text-anchor="start" style="font:600 14px var(--sans);fill:#6E6B65">online</text><path d="M10 78 H590" stroke="#E4E0D6" stroke-width="2"/><g class="pop" style="--d:1"><path d="M172 96 H548 Q570 96 570 118 V152 Q570 152 570 152 H172 Q150 152 150 130 V118 Q150 96 172 96 Z" fill="#151515"/><text x="360" y="131" text-anchor="middle" style="font:700 21px var(--sans);fill:#fff">Will our biggest customer renew?</text><text x="570" y="172" text-anchor="end" style="font:600 13px var(--sans);fill:#B9B5AC">You · 09:41</text></g><g class="pop" style="--d:2"><circle cx="44" cy="200" r="17" fill="#2E8B4E"/><text x="44" y="204.32" text-anchor="middle" style="font:800 12px var(--sans);fill:#fff">AI</text><path d="M72 184 H538 Q560 184 560 206 V296 Q560 318 538 318 H94 Q72 318 72 296 V184 Q72 184 72 184 Z" fill="#F3EFE6"/><text x="96" y="216" text-anchor="start" style="font:800 22px var(--sans);fill:#151515">They can cancel until 1 March.</text><text x="96" y="246" text-anchor="start" style="font:600 21px var(--sans);fill:#6E6B65">Six months’ notice before renewal.</text><rect x="96" y="264" width="400" height="38" rx="19" fill="#FCEDEA" stroke="#D6362B" stroke-width="2"/><text x="296" y="289" text-anchor="middle" style="font:700 17px var(--sans);fill:#D6362B">Source: renewal contract, clause 14.2</text></g><rect x="30" y="414" width="490" height="44" rx="22" fill="#F7F5F0" stroke="#E4E0D6" stroke-width="2"/><text x="56" y="442" text-anchor="start" style="font:600 17px var(--sans);fill:#B9B5AC">Message AI assistant…</text><circle cx="552" cy="436" r="22" fill="#151515"/><path d="M552 446 V427 M543 435 L552 426 L561 435" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 170 80" style="width:4.6em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="14" width="166" height="62" rx="8" fill="#D6362B"/><rect x="2" y="14" width="16" height="62" rx="6" fill="#00000033"/><rect x="158" y="22" width="6" height="46" fill="#FFFFFFCC"/><text x="91.0" y="53.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Handbook</text></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B">WHAT IS A KNOWLEDGE BASE?</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">Your own documents (contracts, policies, handbooks) that AI looks up before it answers.</p></div><div class="pop" style="--d:6;background:#FCEDEA;border:2px solid #FCEDEA;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B;margin:0 0 .5em">WHAT IT SOLVES</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">No more confident guesses.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65">Same question, now answered from your own contracts, with the source.</p></div></div>
+  </div>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="36.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="47.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="58.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="69.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>Give it tools: it checks your systems, read-only first.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="Your AI connected to three systems, each read-only: CRM, renewal 1 September; tickets, four open and one late; usage down 18 percent since summer."><circle cx="105" cy="240" r="72" fill="#2E8B4E"/><text x="105" y="248" text-anchor="middle" style="font:800 24px var(--sans);fill:#fff">Your AI</text><path d="M175 240 C 215 240 210 70 250 70" stroke="#1F5FAD" stroke-width="3" stroke-dasharray="7 6" fill="none"/><g class="pop" style="--d:1"><rect x="250" y="10" width="340" height="120" rx="14" fill="#fff" stroke="#1F5FAD" stroke-width="2.5"/><text x="276" y="56" text-anchor="start" style="font:800 23px var(--sans);fill:#1F5FAD">CRM</text><text x="276" y="100" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">Renewal: 1 September</text><rect x="446" y="30" width="126" height="34" rx="17" fill="#151515"/><text x="509" y="53" text-anchor="middle" style="font:800 13px var(--sans);fill:#fff;letter-spacing:.06em">🔒 READ-ONLY</text></g><path d="M175 240 C 215 240 210 240 250 240" stroke="#1F5FAD" stroke-width="3" stroke-dasharray="7 6" fill="none"/><g class="pop" style="--d:2"><rect x="250" y="180" width="340" height="120" rx="14" fill="#fff" stroke="#1F5FAD" stroke-width="2.5"/><text x="276" y="226" text-anchor="start" style="font:800 23px var(--sans);fill:#1F5FAD">Tickets</text><text x="276" y="270" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">4 open · 1 late</text><rect x="446" y="200" width="126" height="34" rx="17" fill="#151515"/><text x="509" y="223" text-anchor="middle" style="font:800 13px var(--sans);fill:#fff;letter-spacing:.06em">🔒 READ-ONLY</text></g><path d="M175 240 C 215 240 210 410 250 410" stroke="#1F5FAD" stroke-width="3" stroke-dasharray="7 6" fill="none"/><g class="pop" style="--d:3"><rect x="250" y="350" width="340" height="120" rx="14" fill="#fff" stroke="#1F5FAD" stroke-width="2.5"/><text x="276" y="396" text-anchor="start" style="font:800 23px var(--sans);fill:#1F5FAD">Usage</text><text x="276" y="440" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">Down 18% since summer</text><rect x="446" y="370" width="126" height="34" rx="17" fill="#151515"/><text x="509" y="393" text-anchor="middle" style="font:800 13px var(--sans);fill:#fff;letter-spacing:.06em">🔒 READ-ONLY</text></g></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 170 80" style="width:4.6em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="14" width="166" height="62" rx="12" fill="#1F5FAD"/><rect x="67.0" y="22" width="36" height="8" rx="4" fill="#fff"/><text x="85.0" y="59.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Keycard</text></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#1F5FAD">WHAT IS A TOOL?</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">A connection to one of your systems, so AI can look things up: the CRM, tickets, usage.</p></div><div class="pop" style="--d:6;background:#E8EFF8;border:2px solid #E8EFF8;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#1F5FAD;margin:0 0 .5em">WHAT IT SOLVES</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">No more copy-paste.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65">It checks your systems itself. Read-only first: it can look, it can’t touch.</p></div></div>
+  </div>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="36.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="47.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="58.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="69.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>Give it skills: your way of working, written down.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="A renewal playbook. Always: flag a customer at risk, show the source. Never: offer a discount without finance, contact the customer on its own."><rect x="12" y="26" width="576" height="442" rx="18" fill="#FFF8E5" stroke="#E8A400" stroke-width="3"/><rect x="250" y="12" width="100" height="30" rx="7" fill="#151515"/><text x="66" y="104" text-anchor="start" style="font:800 26px var(--sans);fill:#151515">Renewal playbook</text><text x="66" y="162" text-anchor="start" style="font:800 16px var(--sans);fill:#2E8B4E;letter-spacing:.14em">ALWAYS</text><g class="pop" style="--d:1"><circle cx="82" cy="200" r="16" fill="#2E8B4E"/><path d="M74 200 l5 6 l11 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="110" y="208" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">Flag a customer at risk</text></g><g class="pop" style="--d:1"><circle cx="82" cy="250" r="16" fill="#2E8B4E"/><path d="M74 250 l5 6 l11 -12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="110" y="258" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">Show the source</text></g><text x="66" y="330" text-anchor="start" style="font:800 16px var(--sans);fill:#D6362B;letter-spacing:.14em">NEVER</text><g class="pop" style="--d:2"><circle cx="82" cy="368" r="16" fill="#D6362B"/><path d="M75 361 l14 14 M89 361 l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="110" y="376" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">Offer a discount without finance</text></g><g class="pop" style="--d:2"><circle cx="82" cy="418" r="16" fill="#D6362B"/><path d="M75 411 l14 14 M89 411 l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><text x="110" y="426" text-anchor="start" style="font:700 22px var(--sans);fill:#151515">Contact the customer on its own</text></g></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 170 80" style="width:4.6em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="14" width="166" height="62" rx="8" fill="#E8A400"/><rect x="57.0" y="4" width="56" height="20" rx="5" fill="#151515"/><text x="85.0" y="57.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Playbook</text></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#B07D00">WHAT IS A SKILL?</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">Your way of working, written down for one task: the steps, the dos and the don’ts.</p></div><div class="pop" style="--d:6;background:#FFF3D6;border:2px solid #FFF3D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#B07D00;margin:0 0 .5em">WHAT IT SOLVES</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">No more re-explaining.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65">Written once, followed every time, including what it must never do.</p></div></div>
+  </div>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="36.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="47.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="58.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="69.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <h2>Models get cheaper. What you connect to them is your edge.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="Two trends. The model: the same quality of answer got 280 times cheaper in two years, from 20 dollars to 7 cents per million tokens, 2022 to 2024. The hardware: memory chip prices nearly doubled in one quarter, early 2026."><g class="pop" style="--d:1"><rect x="20" y="20" width="560" height="210" rx="16" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><text x="48" y="60" text-anchor="start" style="font:800 15px var(--sans);fill:#2E8B4E;letter-spacing:.14em">THE MODEL</text><text x="48" y="132" text-anchor="start" style="font:800 66px var(--sans);fill:#2E8B4E">280×</text><text x="48" y="168" text-anchor="start" style="font:700 20px var(--sans);fill:#151515">cheaper in two years</text><text x="48" y="198" text-anchor="start" style="font:600 16px var(--sans);fill:#6E6B65">same quality of answer</text><path d="M405 72 C 440 150, 480 170, 548 176" stroke="#2E8B4E" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="405" cy="72" r="7" fill="#2E8B4E"/><circle cx="548" cy="176" r="7" fill="#2E8B4E"/><text x="405" y="216" text-anchor="middle" style="font:700 14px var(--sans);fill:#6E6B65">2022</text><text x="548" y="216" text-anchor="middle" style="font:700 14px var(--sans);fill:#6E6B65">2024</text><text x="419" y="64" text-anchor="start" style="font:800 16px var(--sans);fill:#2E8B4E">$20</text><text x="548" y="160" text-anchor="end" style="font:800 16px var(--sans);fill:#2E8B4E">$0.07</text></g><g class="pop" style="--d:2"><rect x="20" y="250" width="560" height="210" rx="16" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><text x="48" y="290" text-anchor="start" style="font:800 15px var(--sans);fill:#D6362B;letter-spacing:.14em">THE HARDWARE</text><text x="48" y="362" text-anchor="start" style="font:800 66px var(--sans);fill:#D6362B">2×</text><text x="48" y="398" text-anchor="start" style="font:700 20px var(--sans);fill:#151515">memory chips, in one quarter</text><text x="48" y="428" text-anchor="start" style="font:600 16px var(--sans);fill:#6E6B65">nearly doubled, early 2026</text><path d="M405 416 C 470 412, 510 380, 548 300" stroke="#D6362B" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="405" cy="416" r="7" fill="#D6362B"/><circle cx="548" cy="300" r="7" fill="#D6362B"/><text x="405" y="446" text-anchor="middle" style="font:700 14px var(--sans);fill:#6E6B65">Q4 2025</text><text x="548" y="446" text-anchor="middle" style="font:700 14px var(--sans);fill:#6E6B65">Q1 2026</text></g></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 60 60" style="width:2.2em;height:auto;flex:0 0 auto" aria-hidden="true"><circle cx="30" cy="16" r="12" fill="#2E8B4E"/><path d="M8 57 Q8 31 30 31 Q52 31 52 57 Z" fill="#2E8B4E"/></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#2E8B4E">WHAT GETS CHEAPER</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">The model. Rent it, switch it. Running your own gets dearer.</p></div><div class="pop" style="--d:6;background:#FCEDEA;border:2px solid #FCEDEA;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B;margin:0 0 .5em">WHAT STAYS YOURS</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">Your knowledge, tools and skills.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65">No one can sell them to you. That’s your edge.</p></div></div>
+  </div>
+  <p class="src">Stanford AI Index 2025 (GPT-3.5-level answers, $20 → $0.07 per million tokens, Nov 2022–Oct 2024) · TrendForce, DRAM contract prices, Q1 2026</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="36.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="47.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="58.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="69.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>A team of agents prepares a renewal. One person decides.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 400" role="img" aria-label="A deal team of agents: a lead agent splits the renewal between a legal agent (reads the contract), a service agent (checks the open tickets) and a finance agent (checks price and margin). Together they write the renewal brief: risk high, hold the price, call before 1 March, every line sourced. The account manager decides."><path d="M262 200 C 300 200 292 68 330 68" stroke="#151515" stroke-width="2.5" fill="none"/><path d="M620 68 C 655 68 655 200 690 200" stroke="#151515" stroke-width="2.5" fill="none"/><g class="pop" style="--d:2"><rect x="330" y="20" width="290" height="96" rx="14" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><rect x="342" y="36" width="8" height="64" rx="4" fill="#D6362B"/><text x="368" y="64" text-anchor="start" style="font:800 23px var(--sans);fill:#D6362B">Legal agent</text><text x="368" y="94" text-anchor="start" style="font:600 17px var(--sans);fill:#6E6B65">reads the contract</text></g><path d="M262 200 C 300 200 292 200 330 200" stroke="#151515" stroke-width="2.5" fill="none"/><path d="M620 200 C 655 200 655 200 690 200" stroke="#151515" stroke-width="2.5" fill="none"/><g class="pop" style="--d:3"><rect x="330" y="152" width="290" height="96" rx="14" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><rect x="342" y="168" width="8" height="64" rx="4" fill="#1F5FAD"/><text x="368" y="196" text-anchor="start" style="font:800 23px var(--sans);fill:#1F5FAD">Service agent</text><text x="368" y="226" text-anchor="start" style="font:600 17px var(--sans);fill:#6E6B65">checks the open tickets</text></g><path d="M262 200 C 300 200 292 332 330 332" stroke="#151515" stroke-width="2.5" fill="none"/><path d="M620 332 C 655 332 655 200 690 200" stroke="#151515" stroke-width="2.5" fill="none"/><g class="pop" style="--d:4"><rect x="330" y="284" width="290" height="96" rx="14" fill="#fff" stroke="#E4E0D6" stroke-width="2"/><rect x="342" y="300" width="8" height="64" rx="4" fill="#B07D00"/><text x="368" y="328" text-anchor="start" style="font:800 23px var(--sans);fill:#B07D00">Finance agent</text><text x="368" y="358" text-anchor="start" style="font:600 17px var(--sans);fill:#6E6B65">checks price and margin</text></g><g class="pop" style="--d:1"><rect x="20" y="140" width="242" height="120" rx="16" fill="#151515"/><text x="141" y="194" text-anchor="middle" style="font:800 26px var(--sans);fill:#fff">Lead agent</text><text x="141" y="226" text-anchor="middle" style="font:600 17px var(--sans);fill:#C9C6BE">plans, splits, checks</text></g><g class="pop" style="--d:5"><path d="M690 66 H892 L920 94 V344 H690 Z" fill="#fff" stroke="#151515" stroke-width="2.5"/><path d="M892 66 V94 H920" fill="none" stroke="#151515" stroke-width="2.5"/><text x="712" y="108" text-anchor="start" style="font:800 21px var(--sans);fill:#151515">Renewal brief</text><path d="M712 124 H896" stroke="#E4E0D6" stroke-width="2"/><text x="712" y="156" text-anchor="start" style="font:800 12px var(--sans);fill:#6E6B65;letter-spacing:.14em">RISK</text><text x="712" y="179" text-anchor="start" style="font:800 18px var(--sans);fill:#D6362B">High</text><text x="712" y="208" text-anchor="start" style="font:800 12px var(--sans);fill:#6E6B65;letter-spacing:.14em">OFFER</text><text x="712" y="231" text-anchor="start" style="font:800 18px var(--sans);fill:#151515">Hold the price</text><text x="712" y="260" text-anchor="start" style="font:800 12px var(--sans);fill:#6E6B65;letter-spacing:.14em">NEXT</text><text x="712" y="283" text-anchor="start" style="font:800 18px var(--sans);fill:#151515">Call before 1 March</text><text x="805" y="326" text-anchor="middle" style="font:700 15px var(--sans);fill:#D6362B">every line sourced</text></g><g class="pop" style="--d:7"><path d="M930 200 H 974" stroke="#151515" stroke-width="4"/><path d="M970 188 L988 200 L970 212 Z" fill="#151515"/><circle cx="1085" cy="118" r="30" fill="#2E8B4E"/><path d="M1030 224 Q1030 157 1085 157 Q1140 157 1140 224 Z" fill="#2E8B4E"/><text x="1085" y="278" text-anchor="middle" style="font:800 21px var(--sans);fill:#151515">Account manager</text><text x="1085" y="310" text-anchor="middle" style="font:800 22px var(--sans);fill:#2E8B4E">decides</text></g></svg></figure>
+  <p class="pop" style="--d:8;text-align:center;margin:.15em 0 0;font-size:1.4em;font-weight:700">It’s not the model. <span style="color:var(--accent)">It’s what you connect around it.</span></p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step2">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#D6362B"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#DDD8CD"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="36.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="47.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="58.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="69.5" cy="38" r="3.6" fill="#D6362B"/></svg>
+  <p class="kick" style="margin:0 0 .3em;font-size:.85em;letter-spacing:.16em;font-weight:700;color:var(--dim)">WHERE MOST GET STUCK</p>
+  <h2>Four in ten agent projects will be cancelled.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 300" role="img" aria-label="Gartner predicts more than 4 in 10 agent projects will be cancelled by the end of 2027, because of cost, unclear value and risks not managed.">
+    <text x="110" y="60" class="tx2" style="font-size:18px;font-weight:700;letter-spacing:.08em">EVERY SQUARE = 10% OF AGENT PROJECTS · A PREDICTION</text>
+    <rect x="110" y="90" width="80" height="80" rx="10" fill="#D6362B" class="pop" style="--d:1"/><path d="M130 110 L170 150 M170 110 L130 150" stroke="#fff" stroke-width="7" stroke-linecap="round" class="pop" style="--d:1"/><rect x="206" y="90" width="80" height="80" rx="10" fill="#D6362B" class="pop" style="--d:1"/><path d="M226 110 L266 150 M266 110 L226 150" stroke="#fff" stroke-width="7" stroke-linecap="round" class="pop" style="--d:1"/><rect x="302" y="90" width="80" height="80" rx="10" fill="#D6362B" class="pop" style="--d:1"/><path d="M322 110 L362 150 M362 110 L322 150" stroke="#fff" stroke-width="7" stroke-linecap="round" class="pop" style="--d:1"/><rect x="398" y="90" width="80" height="80" rx="10" fill="#D6362B" class="pop" style="--d:1"/><path d="M418 110 L458 150 M458 110 L418 150" stroke="#fff" stroke-width="7" stroke-linecap="round" class="pop" style="--d:1"/><rect x="494" y="90" width="80" height="80" rx="10" fill="#fff" stroke="#151515" stroke-width="2.5" class="pop" style="--d:2"/><rect x="590" y="90" width="80" height="80" rx="10" fill="#fff" stroke="#151515" stroke-width="2.5" class="pop" style="--d:2"/><rect x="686" y="90" width="80" height="80" rx="10" fill="#fff" stroke="#151515" stroke-width="2.5" class="pop" style="--d:2"/><rect x="782" y="90" width="80" height="80" rx="10" fill="#fff" stroke="#151515" stroke-width="2.5" class="pop" style="--d:2"/><rect x="878" y="90" width="80" height="80" rx="10" fill="#fff" stroke="#151515" stroke-width="2.5" class="pop" style="--d:2"/><rect x="974" y="90" width="80" height="80" rx="10" fill="#fff" stroke="#151515" stroke-width="2.5" class="pop" style="--d:2"/>
+    <g class="pop" style="--d:1"><text x="294.0" y="236" text-anchor="middle" style="font:800 40px var(--sans);fill:#D6362B">40%+</text><text x="294.0" y="268" text-anchor="middle" class="tm" style="font-size:20px;fill:#D6362B;font-weight:700">cancelled by 2027</text></g>
+    <g class="pop" style="--d:2"><text x="774.0" y="236" text-anchor="middle" style="font:800 40px var(--sans);fill:#151515">the rest</text><text x="774.0" y="268" text-anchor="middle" class="tm" style="font-size:20px">keep going</text></g>
+  </svg></figure>
+  <p class="pop" style="--d:6;text-align:center;margin:.15em 0 0;font-size:1.4em;font-weight:700">Fund outcomes, <span style="color:var(--accent)">not pilots.</span></p>
+  <p class="src">Gartner, 25 Jun 2025 (prediction: over 40% of agentic AI projects cancelled by end of 2027)</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3" data-nav-label="Step 3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="13.9" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="24.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="34.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="45.1" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="55.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="65.9" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="76.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><p class="kick" style="margin:0;font-size:.85em;letter-spacing:.16em;font-weight:700;color:var(--dim)">STEP 3 OF 3 · AGENTS AT SCALE</p><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>Work backwards from the outcome. Technology comes last.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 280" role="img" aria-label="Working backwards, read right to left: 1 outcome, no renewal lost by surprise; 2 who decides, the account manager; 3 what the agent needs, contracts, CRM, playbook; 4 where a human says yes; 5 which model, the cheapest that does it well."><text x="590" y="30" text-anchor="middle" style="font:800 16px var(--sans);fill:#6E6B65;letter-spacing:.14em">READ RIGHT TO LEFT</text><g class="pop" style="--d:5.8"><rect x="50" y="70" width="200" height="190" rx="14" fill="#fff" stroke="#151515" stroke-width="2"/><circle cx="150.0" cy="70" r="20" fill="#151515"/><text x="150.0" y="77" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">5</text><text x="150.0" y="152" text-anchor="middle" style="font:800 24px var(--sans);fill:#151515">Which model</text><text x="150.0" y="212" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">the cheapest that</text><text x="150.0" y="236" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">does it well</text></g><g class="pop" style="--d:6.4"><path d="M276 165 H 258" stroke="#151515" stroke-width="3"/><path d="M264 157 L254 165 L264 173 Z" fill="#151515"/></g><g class="pop" style="--d:4.6"><rect x="280" y="70" width="200" height="190" rx="14" fill="#fff" stroke="#151515" stroke-width="2"/><circle cx="380.0" cy="70" r="20" fill="#151515"/><text x="380.0" y="77" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">4</text><text x="380.0" y="138" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Where a</text><text x="380.0" y="166" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">human says yes</text><text x="380.0" y="212" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">before anything</text><text x="380.0" y="236" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">goes out</text></g><g class="pop" style="--d:5.2"><path d="M506 165 H 488" stroke="#151515" stroke-width="3"/><path d="M494 157 L484 165 L494 173 Z" fill="#151515"/></g><g class="pop" style="--d:3.4"><rect x="510" y="70" width="200" height="190" rx="14" fill="#fff" stroke="#151515" stroke-width="2"/><circle cx="610.0" cy="70" r="20" fill="#151515"/><text x="610.0" y="77" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">3</text><text x="610.0" y="152" text-anchor="middle" style="font:800 24px var(--sans);fill:#151515">What it needs</text><text x="610.0" y="212" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">contracts, CRM,</text><text x="610.0" y="236" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">playbook</text></g><g class="pop" style="--d:4.0"><path d="M736 165 H 718" stroke="#151515" stroke-width="3"/><path d="M724 157 L714 165 L724 173 Z" fill="#151515"/></g><g class="pop" style="--d:2.2"><rect x="740" y="70" width="200" height="190" rx="14" fill="#fff" stroke="#151515" stroke-width="2"/><circle cx="840.0" cy="70" r="20" fill="#151515"/><text x="840.0" y="77" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">2</text><text x="840.0" y="152" text-anchor="middle" style="font:800 24px var(--sans);fill:#151515">Who decides</text><text x="840.0" y="212" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">the account</text><text x="840.0" y="236" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">manager</text></g><g class="pop" style="--d:2.8"><path d="M966 165 H 948" stroke="#151515" stroke-width="3"/><path d="M954 157 L944 165 L954 173 Z" fill="#151515"/></g><g class="pop" style="--d:1.0"><rect x="970" y="70" width="200" height="190" rx="14" fill="#D6362B"/><circle cx="1070.0" cy="70" r="20" fill="#151515"/><text x="1070.0" y="77" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">1</text><text x="1070.0" y="152" text-anchor="middle" style="font:800 24px var(--sans);fill:#fff">Outcome</text><text x="1070.0" y="212" text-anchor="middle" style="font:600 17px var(--sans);fill:#fff">no renewal lost</text><text x="1070.0" y="236" text-anchor="middle" style="font:600 17px var(--sans);fill:#fff">by surprise</text></g></svg></figure>
+</section>
+
+<section class="slide big dark" data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="rgba(255,255,255,.6)"/><rect x="37" y="12" width="33" height="18" rx="4" fill="rgba(255,255,255,.6)"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="13.9" cy="38" r="3.6" fill="#D6362B"/><circle cx="24.3" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="34.7" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="45.1" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="55.5" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="65.9" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="76.3" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="86.7" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="97.1" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/></svg>
+  <p class="kick">The catch</p>
+  <p class="say">Every key you give AI<br>is also a door.</p>
+  <div class="pop" style="--d:3;display:flex;align-items:center;justify-content:center;gap:.7em;margin-top:1.8em"><span style="font:800 2.6em/1 var(--sans);color:var(--accent)">1 in 5</span><span style="text-align:left"><span style="display:block;font:800 1.25em/1.25 var(--sans);color:#fff">organisations had a breach from shadow AI</span><span style="display:block;font:600 .95em/1.3 var(--sans);color:#B9B5AC">AI your company can’t see</span></span></div>
+  <p class="src">IBM, Cost of a Data Breach Report 2025</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#D6362B"/><circle cx="34.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="45.1" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="55.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="65.9" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="76.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <h2>Every department connects its own AI. That’s the risk.</h2>
+  <div style="display:grid;grid-template-columns:1.08fr 1fr;gap:2.2em;align-items:stretch;margin-top:.6em">
+  <figure class="fig" style="margin:0;padding:0;background:none;border:0"><svg viewBox="10 10 580 460" role="img" aria-label="Five departments, Sales, Service, Finance, HR and Legal, each wired on its own to different AI models and a free tool: ten connections, each with its own keys, no log, customer data leaving."><path d="M170 58 C 295 58, 295 82, 420 82" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 58 C 295 58, 295 412, 420 412" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 146 C 295 146, 295 192, 420 192" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 146 C 295 146, 295 82, 420 82" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 234 C 295 234, 295 302, 420 302" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 234 C 295 234, 295 412, 420 412" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 322 C 295 322, 295 82, 420 82" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 322 C 295 322, 295 412, 420 412" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 410 C 295 410, 295 192, 420 192" stroke="#8F8B83" stroke-width="2.5" fill="none"/><path d="M170 410 C 295 410, 295 302, 420 302" stroke="#8F8B83" stroke-width="2.5" fill="none"/><g class="pop" style="--d:1"><rect x="20" y="26" width="150" height="64" rx="12" fill="#fff" stroke="#151515" stroke-width="2.5"/><text x="95" y="66" text-anchor="middle" style="font:800 20px var(--sans);fill:#151515">Sales</text></g><g class="pop" style="--d:1"><rect x="20" y="114" width="150" height="64" rx="12" fill="#fff" stroke="#151515" stroke-width="2.5"/><text x="95" y="154" text-anchor="middle" style="font:800 20px var(--sans);fill:#151515">Service</text></g><g class="pop" style="--d:1"><rect x="20" y="202" width="150" height="64" rx="12" fill="#fff" stroke="#151515" stroke-width="2.5"/><text x="95" y="242" text-anchor="middle" style="font:800 20px var(--sans);fill:#151515">Finance</text></g><g class="pop" style="--d:1"><rect x="20" y="290" width="150" height="64" rx="12" fill="#fff" stroke="#151515" stroke-width="2.5"/><text x="95" y="330" text-anchor="middle" style="font:800 20px var(--sans);fill:#151515">HR</text></g><g class="pop" style="--d:1"><rect x="20" y="378" width="150" height="64" rx="12" fill="#fff" stroke="#151515" stroke-width="2.5"/><text x="95" y="418" text-anchor="middle" style="font:800 20px var(--sans);fill:#151515">Legal</text></g><g class="pop" style="--d:2"><rect x="420" y="50" width="160" height="64" rx="12" fill="#2E8B4E"/><text x="500" y="90" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">AI chat</text></g><g class="pop" style="--d:2"><rect x="420" y="160" width="160" height="64" rx="12" fill="#2E8B4E"/><text x="500" y="200" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">Cloud model</text></g><g class="pop" style="--d:2"><rect x="420" y="270" width="160" height="64" rx="12" fill="#2E8B4E"/><text x="500" y="310" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">Other model</text></g><g class="pop" style="--d:2"><rect x="420" y="380" width="160" height="64" rx="12" fill="#fff" stroke="#2E8B4E" stroke-width="2.5" stroke-dasharray="7 5"/><text x="500" y="420" text-anchor="middle" style="font:800 20px var(--sans);fill:#2E8B4E">Free tool</text></g><g class="pop" style="--d:3"><rect x="231" y="96" width="128" height="36" rx="18" fill="#fff" stroke="#D6362B" stroke-width="2.5"/><text x="295" y="120" text-anchor="middle" style="font:800 16px var(--sans);fill:#D6362B">own keys</text></g><g class="pop" style="--d:4"><rect x="231" y="216" width="128" height="36" rx="18" fill="#fff" stroke="#D6362B" stroke-width="2.5"/><text x="295" y="240" text-anchor="middle" style="font:800 16px var(--sans);fill:#D6362B">no log</text></g><g class="pop" style="--d:5"><rect x="231" y="336" width="128" height="36" rx="18" fill="#fff" stroke="#D6362B" stroke-width="2.5"/><text x="295" y="360" text-anchor="middle" style="font:800 16px var(--sans);fill:#D6362B">data leaves</text></g></svg></figure>
+  <div style="display:grid;grid-template-rows:1fr 1fr;gap:1em"><div class="pop" style="--d:4;background:#fff;border:2px solid #E4E0D6;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><div style="display:flex;align-items:center;gap:.7em;margin:0 0 .55em"><svg viewBox="0 0 60 50" style="width:2.2em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="4" width="14" height="12" rx="3" fill="#151515"/><rect x="2" y="34" width="14" height="12" rx="3" fill="#151515"/><rect x="44" y="4" width="14" height="12" rx="3" fill="#2E8B4E"/><rect x="44" y="34" width="14" height="12" rx="3" fill="#2E8B4E"/><path d="M16 10 C 30 10, 30 40, 44 40 M16 40 C 30 40, 30 10, 44 10 M16 10 H 44" stroke="#151515" stroke-width="2.5" fill="none"/></svg><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#151515">WHAT IT LOOKS LIKE</span></div><p style="margin:0;font:600 1.12em/1.4 var(--sans);color:#151515">Each department picks its own AI, with its own keys, its own contract and its own bill.</p></div><div class="pop" style="--d:6;background:#FCEDEA;border:2px solid #FCEDEA;border-radius:18px;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:center"><span style="font:800 .8em var(--sans);letter-spacing:.16em;color:#D6362B;margin:0 0 .5em">THE RISK</span><p style="margin:0;font:800 1.55em/1.2 var(--sans);color:#151515">No one sees the whole.</p><p style="margin:.45em 0 0;font:600 1em/1.4 var(--sans);color:#6E6B65"><b style="color:#D6362B">97%</b> of firms hit by an AI breach had no proper AI access controls.</p></div></div>
+  </div>
+  <p class="src">IBM, Cost of a Data Breach Report 2025 (600 organisations; 13% reported breaches of AI models or apps, 97% of those lacked proper AI access controls)</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="34.7" cy="38" r="3.6" fill="#D6362B"/><circle cx="45.1" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="55.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="65.9" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="76.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <h2>The answer: an AI gateway. All AI goes through one reception.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 390" role="img" aria-label="The AI gateway as reception: people, apps and agents from outside all pass one reception desk, where they sign in, get a badge, are checked and are logged in and out. Inside: every model, the handbooks (knowledge bases), keycards (tools) and playbooks (skills)."><text x="150" y="30" text-anchor="start" style="font:800 15px var(--sans);fill:#6E6B65;letter-spacing:.14em">OUTSIDE</text><text x="800" y="30" text-anchor="start" style="font:800 15px var(--sans);fill:#6E6B65;letter-spacing:.14em">INSIDE THE COMPANY</text><g class="pop" style="--d:1"><circle cx="110" cy="76" r="12" fill="#151515"/><path d="M88 117 Q88 91 110 91 Q132 91 132 117 Z" fill="#151515"/><text x="150" y="108" text-anchor="start" style="font:800 22px var(--sans);fill:#151515">People</text><path d="M260 100 L 420 205" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="7 6" fill="none"/></g><g class="pop" style="--d:2"><rect x="88" y="179" width="44" height="52" rx="8" fill="#151515"/><rect x="96" y="187" width="28" height="30" rx="3" fill="#fff"/><text x="150" y="213" text-anchor="start" style="font:800 22px var(--sans);fill:#151515">Apps</text><path d="M260 205 L 420 205" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="7 6" fill="none"/></g><g class="pop" style="--d:3"><rect x="86" y="286" width="48" height="44" rx="10" fill="#151515"/><circle cx="101" cy="306" r="5" fill="#fff"/><circle cx="119" cy="306" r="5" fill="#fff"/><path d="M110 286 V 276" stroke="#151515" stroke-width="3"/><circle cx="110" cy="274" r="4" fill="#151515"/><text x="150" y="318" text-anchor="start" style="font:800 22px var(--sans);fill:#151515">Agents</text><path d="M260 310 L 420 205" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="7 6" fill="none"/></g><g class="pop" style="--d:4"><rect x="420" y="110" width="340" height="190" rx="16" fill="#151515"/><text x="590" y="160" text-anchor="middle" style="font:800 16px var(--sans);fill:#C9C6BE;letter-spacing:.16em">RECEPTION</text><text x="590" y="204" text-anchor="middle" style="font:800 34px var(--sans);fill:#fff">AI gateway</text><text x="590" y="240" text-anchor="middle" style="font:600 18px var(--sans);fill:#C9C6BE">sign in · badge · checked</text><text x="590" y="266" text-anchor="middle" style="font:600 18px var(--sans);fill:#C9C6BE">logged in and out</text><rect x="560" y="290" width="60" height="40" rx="6" fill="#fff" stroke="#151515" stroke-width="3"/><path d="M572 304 H 608 M572 316 H 598" stroke="#151515" stroke-width="3"/></g><path d="M780 56 V 360" stroke="#E4E0D6" stroke-width="4"/><g class="pop" style="--d:5"><rect x="800" y="56" width="160" height="64" rx="10" fill="#2E8B4E"/><text x="880.0" y="96.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Models</text><path d="M760 205 L 798 88" stroke="#151515" stroke-width="3" fill="none"/></g><g class="pop" style="--d:6"><rect x="800" y="140" width="160" height="64" rx="8" fill="#D6362B"/><rect x="800" y="140" width="16" height="64" rx="6" fill="#00000033"/><rect x="950" y="148" width="6" height="48" fill="#FFFFFFCC"/><text x="886.0" y="180.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Handbook</text><path d="M760 205 L 798 172" stroke="#151515" stroke-width="3" fill="none"/></g><g class="pop" style="--d:7"><rect x="800" y="224" width="160" height="64" rx="12" fill="#1F5FAD"/><rect x="862.0" y="232" width="36" height="8" rx="4" fill="#fff"/><text x="880.0" y="270.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Keycards</text><path d="M760 205 L 798 256" stroke="#151515" stroke-width="3" fill="none"/></g><g class="pop" style="--d:8"><rect x="800" y="308" width="160" height="64" rx="8" fill="#E8A400"/><rect x="852.0" y="298" width="56" height="20" rx="5" fill="#151515"/><text x="880.0" y="352.0" text-anchor="middle" style="font:800 21px var(--sans);fill:#fff">Playbooks</text><path d="M760 205 L 798 340" stroke="#151515" stroke-width="3" fill="none"/></g></svg></figure>
+  <p class="pop" style="--d:9;text-align:center;margin:.15em 0 0;font-size:1.4em;font-weight:700">Built once. <span style="color:var(--accent)">Shared by every team.</span></p>
+  <p class="pop" style="--d:10;text-align:center;margin:1.1em 0 0;font-size:1.1em;font-weight:700">EU AI Act: high-risk AI needs a person in charge and logs kept 6+ months. <span style="color:var(--accent)">From Dec 2027.</span></p>
+  <p class="src">EU AI Act, Art. 26 (deployers of high-risk AI) · Digital Omnibus, Regulation (EU) 2026/1744 (Annex III high-risk date moved to 2 Dec 2027)</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="34.7" cy="38" r="3.6" fill="#8F8B83"/><circle cx="45.1" cy="38" r="3.6" fill="#D6362B"/><circle cx="55.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="65.9" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="76.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>At the gateway, every request gets five checks.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 300" role="img" aria-label="One request passes five checks at the AI gateway: 1 who are you, a key for every person and agent; 2 block attacks, like hidden orders in a customer email; 3 hide personal data; 4 pick the model, confidential stays on our own model; 5 log who, when, which model, never the values."><path d="M40 262 H 1140" stroke="#E4E0D6" stroke-width="10" stroke-linecap="round"/><text x="40" y="290" text-anchor="start" style="font:800 13px var(--sans);fill:#D6362B;letter-spacing:.12em">THE QUESTION</text><circle r="13" fill="#D6362B"><animateMotion dur="6s" repeatCount="indefinite" path="M40 262 H 1140"/></circle><g class="pop" style="--d:1"><rect x="40" y="40" width="206" height="200" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="143.0" cy="40" r="22" fill="#D6362B"/><text x="143.0" y="48" text-anchor="middle" style="font:800 22px var(--sans);fill:#fff">1</text><text x="143.0" y="108" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Who are you?</text><text x="143.0" y="196" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">a badge for every</text><text x="143.0" y="220" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">person and agent</text></g><g class="pop" style="--d:2"><rect x="264" y="40" width="206" height="200" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="367.0" cy="40" r="22" fill="#D6362B"/><text x="367.0" y="48" text-anchor="middle" style="font:800 22px var(--sans);fill:#fff">2</text><text x="367.0" y="108" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Block attacks</text><text x="367.0" y="196" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">hidden orders in</text><text x="367.0" y="220" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">a customer email</text></g><g class="pop" style="--d:3"><rect x="488" y="40" width="206" height="200" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="591.0" cy="40" r="22" fill="#D6362B"/><text x="591.0" y="48" text-anchor="middle" style="font:800 22px var(--sans);fill:#fff">3</text><text x="591.0" y="98" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Hide personal</text><text x="591.0" y="124" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">data</text><text x="591.0" y="196" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">names and IDs</text><text x="591.0" y="220" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">masked first</text></g><g class="pop" style="--d:4"><rect x="712" y="40" width="206" height="200" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="815.0" cy="40" r="22" fill="#D6362B"/><text x="815.0" y="48" text-anchor="middle" style="font:800 22px var(--sans);fill:#fff">4</text><text x="815.0" y="108" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Pick the model</text><text x="815.0" y="196" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">confidential stays</text><text x="815.0" y="220" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">on our own model</text></g><g class="pop" style="--d:5"><rect x="936" y="40" width="206" height="200" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="1039.0" cy="40" r="22" fill="#D6362B"/><text x="1039.0" y="48" text-anchor="middle" style="font:800 22px var(--sans);fill:#fff">5</text><text x="1039.0" y="108" text-anchor="middle" style="font:800 22px var(--sans);fill:#151515">Log it</text><text x="1039.0" y="196" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">who, when, which model</text><text x="1039.0" y="220" text-anchor="middle" style="font:600 16px var(--sans);fill:#6E6B65">never the values</text></g></svg></figure>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="34.7" cy="38" r="3.6" fill="#8F8B83"/><circle cx="45.1" cy="38" r="3.6" fill="#8F8B83"/><circle cx="55.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="65.9" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="76.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <h2>One gateway, three wins: security, proof, cost.</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2em;margin-top:.8em;flex:1;align-content:center"><div style="border:2.5px solid #2E8B4E;border-radius:14px;padding:.9em 1.1em;background:#fff"><h3 style="margin:0 0 .4em;font-size:1.35em;color:#2E8B4E">✓ Security</h3><ul style="margin:0;padding:0;list-style:none"><li style="font-size:1.15em;padding:.3em 0;border-bottom:1px solid var(--line)">Attacks blocked</li><li style="font-size:1.15em;padding:.3em 0;border-bottom:1px solid var(--line)">Personal data masked</li></ul></div><div style="border:2.5px solid #2E8B4E;border-radius:14px;padding:.9em 1.1em;background:#fff"><h3 style="margin:0 0 .4em;font-size:1.35em;color:#2E8B4E">✓ Proof</h3><ul style="margin:0;padding:0;list-style:none"><li style="font-size:1.15em;padding:.3em 0;border-bottom:1px solid var(--line)">A log for the auditor</li><li style="font-size:1.15em;padding:.3em 0;border-bottom:1px solid var(--line)">Data stays where you decide</li></ul></div><div style="border:2.5px solid #2E8B4E;border-radius:14px;padding:.9em 1.1em;background:#fff"><h3 style="margin:0 0 .4em;font-size:1.35em;color:#2E8B4E">✓ Cost</h3><ul style="margin:0;padding:0;list-style:none"><li style="font-size:1.15em;padding:.3em 0;border-bottom:1px solid var(--line)">A budget per team</li><li style="font-size:1.15em;padding:.3em 0;border-bottom:1px solid var(--line)">Switch models without rewiring</li></ul></div></div>
+  <p class="pop" style="--d:5;text-align:center;margin:.15em 0 0;font-size:1.4em;font-weight:700">The race for the best model is <span style="color:var(--accent)">a setting, not a strategy.</span></p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="34.7" cy="38" r="3.6" fill="#8F8B83"/><circle cx="45.1" cy="38" r="3.6" fill="#8F8B83"/><circle cx="55.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="65.9" cy="38" r="3.6" fill="#D6362B"/><circle cx="76.3" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <div style="display:flex;align-items:center;gap:1.1em;margin:0 0 .4em"><span style="display:inline-flex;align-items:center;gap:.5em;padding:.25em .95em .25em .6em;border-radius:99px;background:#151515;color:#fff;font:700 .9em/1.3 var(--sans)"><svg viewBox="0 0 60 50" style="width:1.3em;height:auto;flex:0 0 auto" aria-hidden="true"><rect x="2" y="2" width="56" height="36" rx="10" fill="#fff"/><path d="M14 36 L10 48 L26 36 Z" fill="#fff"/><circle cx="18" cy="20" r="3.5" fill="#151515"/><circle cx="30" cy="20" r="3.5" fill="#151515"/><circle cx="42" cy="20" r="3.5" fill="#151515"/></svg>“Will our biggest customer renew?”</span></div>
+  <h2>Give agents signing limits, like your teams and departments.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 400" role="img" aria-label="Signing limits for agents, three steps, shown on the renewal: read the contract, alone; draft the offer, you approve; send the offer, only with a yes. A human signs off on anything that touches customers, money or production."><g class="pop" style="--d:1.0"><rect x="80" y="230" width="320" height="164" rx="12" fill="#2E8B4E"/><text x="240" y="282" text-anchor="middle" style="font:800 34px var(--sans);fill:#fff">Read</text><text x="240" y="316" text-anchor="middle" style="font:600 18px var(--sans);fill:#fff">reads the contract</text><rect x="140" y="338" width="200" height="40" rx="20" fill="#fff"/><text x="240" y="365" text-anchor="middle" style="font:800 18px var(--sans);fill:#151515">alone</text></g><g class="pop" style="--d:2.5"><rect x="440" y="150" width="320" height="244" rx="12" fill="#E8A400"/><text x="600" y="202" text-anchor="middle" style="font:800 34px var(--sans);fill:#fff">Suggest</text><text x="600" y="236" text-anchor="middle" style="font:600 18px var(--sans);fill:#fff">drafts the offer</text><rect x="500" y="258" width="200" height="40" rx="20" fill="#fff"/><text x="600" y="285" text-anchor="middle" style="font:800 18px var(--sans);fill:#151515">you approve</text></g><g class="pop" style="--d:4.0"><rect x="800" y="70" width="320" height="324" rx="12" fill="#D6362B"/><text x="960" y="122" text-anchor="middle" style="font:800 34px var(--sans);fill:#fff">Act</text><text x="960" y="156" text-anchor="middle" style="font:600 18px var(--sans);fill:#fff">sends the offer</text><rect x="860" y="178" width="200" height="40" rx="20" fill="#fff"/><text x="960" y="205" text-anchor="middle" style="font:800 18px var(--sans);fill:#151515">only with a yes</text></g></svg></figure>
+  <p class="pop" style="--d:7;text-align:center;margin:.2em 0 0;font-size:1.25em;font-weight:700">74% expect to use agents within two years. <span style="color:var(--accent)">Only 21% have rules for agents that act alone.</span></p>
+  <p class="src">Deloitte, State of AI in the Enterprise, Jan 2026 (3,235 leaders, 24 countries; self-reported)</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="34.7" cy="38" r="3.6" fill="#8F8B83"/><circle cx="45.1" cy="38" r="3.6" fill="#8F8B83"/><circle cx="55.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="65.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="76.3" cy="38" r="3.6" fill="#D6362B"/><circle cx="86.7" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <p class="kick" style="margin:0 0 .3em;font-size:.85em;letter-spacing:.16em;font-weight:700;color:var(--dim)">STEP THREE NEEDS PEOPLE</p>
+  <h2>Who builds it? Forward-deployed people, inside your teams.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 360" role="img" aria-label="The forward-deployed role in four steps: go into a team, learn the work, rebuild it with agents, hand it over so the team runs it. Not only engineers: analysts, product owners, finance, HR. Forward-deployed engineer job ads grew more than ten times in a year."><g class="pop" style="--d:1"><rect x="40" y="40" width="240" height="150" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="160" cy="40" r="20" fill="#151515"/><text x="160" y="47" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">1</text><text x="160" y="112" text-anchor="middle" style="font:800 24px var(--sans);fill:#151515">Go into a team</text><text x="160" y="148" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">sit with the work</text></g><path d="M286 115 H 312" stroke="#151515" stroke-width="3"/><path d="M308 107 L318 115 L308 123 Z" fill="#151515"/><g class="pop" style="--d:2"><rect x="320" y="40" width="240" height="150" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="440" cy="40" r="20" fill="#151515"/><text x="440" y="47" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">2</text><text x="440" y="112" text-anchor="middle" style="font:800 24px var(--sans);fill:#151515">Learn the work</text><text x="440" y="148" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">the outcome, the pain</text></g><path d="M566 115 H 592" stroke="#151515" stroke-width="3"/><path d="M588 107 L598 115 L588 123 Z" fill="#151515"/><g class="pop" style="--d:3"><rect x="600" y="40" width="240" height="150" rx="14" fill="#D6362B" stroke="#D6362B" stroke-width="2.5"/><circle cx="720" cy="40" r="20" fill="#151515"/><text x="720" y="47" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">3</text><text x="720" y="112" text-anchor="middle" style="font:800 24px var(--sans);fill:#fff">Rebuild it</text><text x="720" y="148" text-anchor="middle" style="font:600 17px var(--sans);fill:#fff">with agents</text></g><path d="M846 115 H 872" stroke="#151515" stroke-width="3"/><path d="M868 107 L878 115 L868 123 Z" fill="#151515"/><g class="pop" style="--d:4"><rect x="880" y="40" width="240" height="150" rx="14" fill="#fff" stroke="#151515" stroke-width="2.5"/><circle cx="1000" cy="40" r="20" fill="#151515"/><text x="1000" y="47" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">4</text><text x="1000" y="112" text-anchor="middle" style="font:800 24px var(--sans);fill:#151515">Hand it over</text><text x="1000" y="148" text-anchor="middle" style="font:600 17px var(--sans);fill:#6E6B65">the team runs it</text></g><g class="pop" style="--d:6"><rect x="430" y="230" width="320" height="110" rx="14" fill="#151515"/><text x="590" y="290" text-anchor="middle" style="font:800 46px var(--sans);fill:#D6362B">10×</text><text x="590" y="324" text-anchor="middle" style="font:700 17px var(--sans);fill:#fff">job ads in a year</text></g></svg></figure>
+  <p class="pop" style="--d:7;text-align:center;margin:.15em 0 0;font-size:1.4em;font-weight:700">Your best candidates <span style="color:var(--accent)">already sit in your teams.</span></p>
+  <p class="src">Forward-deployed engineer job ads: Lightcast, via Fortune</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="13.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="24.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="34.7" cy="38" r="3.6" fill="#8F8B83"/><circle cx="45.1" cy="38" r="3.6" fill="#8F8B83"/><circle cx="55.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="65.9" cy="38" r="3.6" fill="#8F8B83"/><circle cx="76.3" cy="38" r="3.6" fill="#8F8B83"/><circle cx="86.7" cy="38" r="3.6" fill="#D6362B"/><circle cx="97.1" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <h2>Scale first, then reshape the work. Don’t cut first.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 360" role="img" aria-label="Two orders. Cut first, then scale: the people who know the work walk out, and no one is left to write the skills. Scale first, then reshape: everyone stays, each with an agent; AI takes the routine and people keep the creative work."><g class="pop" style="--d:1"><rect x="20" y="10" width="550" height="340" rx="16" fill="#F4F2EE" stroke="#E4E0D6" stroke-width="2"/><circle cx="70" cy="64" r="22" fill="#6E6B65"/><path d="M61 55 L79 73 M79 55 L61 73" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="106" y="73" text-anchor="start" style="font:800 27px var(--sans);fill:#6E6B65">Cut first, then scale</text><circle cx="115" cy="128" r="18" fill="#6E6B65"/><path d="M81 192 Q81 152 115 152 Q149 152 149 192 Z" fill="#6E6B65"/><circle cx="225" cy="128" r="18" fill="#6E6B65"/><path d="M191 192 Q191 152 225 152 Q259 152 259 192 Z" fill="#6E6B65"/><circle cx="335" cy="128" r="18" fill="none" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="6 5"/><path d="M301 192 Q301 152 335 152 Q369 152 369 192 Z" fill="none" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="6 5"/><circle cx="445" cy="128" r="18" fill="none" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="6 5"/><path d="M411 192 Q411 152 445 152 Q479 152 479 192 Z" fill="none" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="6 5"/><path d="M492 168 H 542" stroke="#B9B5AC" stroke-width="3" stroke-dasharray="7 6"/><path d="M538 160 L550 168 L538 176 Z" fill="#B9B5AC"/><text x="295" y="268" text-anchor="middle" style="font:800 25px var(--sans);fill:#6E6B65">The know-how walks out.</text><text x="295" y="304" text-anchor="middle" style="font:600 19px var(--sans);fill:#6E6B65">No one is left to write the skills.</text></g><g class="pop" style="--d:3"><rect x="610" y="10" width="550" height="340" rx="16" fill="#fff" stroke="#2E8B4E" stroke-width="3"/><circle cx="660" cy="64" r="22" fill="#2E8B4E"/><path d="M649 64 L657 73 L672 55" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="696" y="73" text-anchor="start" style="font:800 27px var(--sans);fill:#151515">Scale first, then reshape</text><circle cx="705" cy="128" r="18" fill="#151515"/><path d="M671 192 Q671 152 705 152 Q739 152 739 192 Z" fill="#151515"/><rect x="735" y="170" width="32" height="27" rx="6" fill="#D6362B"/><circle cx="745" cy="182" r="3.6" fill="#fff"/><circle cx="757" cy="182" r="3.6" fill="#fff"/><path d="M751 170 V 163" stroke="#D6362B" stroke-width="2.4"/><circle cx="751" cy="161" r="3.2" fill="#D6362B"/><circle cx="815" cy="128" r="18" fill="#151515"/><path d="M781 192 Q781 152 815 152 Q849 152 849 192 Z" fill="#151515"/><rect x="845" y="170" width="32" height="27" rx="6" fill="#D6362B"/><circle cx="855" cy="182" r="3.6" fill="#fff"/><circle cx="867" cy="182" r="3.6" fill="#fff"/><path d="M861 170 V 163" stroke="#D6362B" stroke-width="2.4"/><circle cx="861" cy="161" r="3.2" fill="#D6362B"/><circle cx="925" cy="128" r="18" fill="#151515"/><path d="M891 192 Q891 152 925 152 Q959 152 959 192 Z" fill="#151515"/><rect x="955" y="170" width="32" height="27" rx="6" fill="#D6362B"/><circle cx="965" cy="182" r="3.6" fill="#fff"/><circle cx="977" cy="182" r="3.6" fill="#fff"/><path d="M971 170 V 163" stroke="#D6362B" stroke-width="2.4"/><circle cx="971" cy="161" r="3.2" fill="#D6362B"/><circle cx="1035" cy="128" r="18" fill="#151515"/><path d="M1001 192 Q1001 152 1035 152 Q1069 152 1069 192 Z" fill="#151515"/><rect x="1065" y="170" width="32" height="27" rx="6" fill="#D6362B"/><circle cx="1075" cy="182" r="3.6" fill="#fff"/><circle cx="1087" cy="182" r="3.6" fill="#fff"/><path d="M1081 170 V 163" stroke="#D6362B" stroke-width="2.4"/><circle cx="1081" cy="161" r="3.2" fill="#D6362B"/><text x="885" y="268" text-anchor="middle" style="font:800 25px var(--sans);fill:#151515">People keep the creative work.</text><text x="885" y="304" text-anchor="middle" style="font:600 19px var(--sans);fill:#6E6B65">AI takes the routine.</text></g></svg></figure>
+  <p class="pop" style="--d:5;text-align:center;margin:.2em 0 0;font-size:1.25em;font-weight:700"><span style="color:var(--accent)">55%</span> of leaders who cut jobs for AI now say those were wrong decisions.</p>
+  <p class="src">Orgvue, survey of 1,000 senior leaders, Apr 2025 (39% made AI-driven redundancies; 55% of those)</p>
+</section>
+
+<section class="slide big dark" data-aud="all" data-status="ready" data-nav="step3">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="rgba(255,255,255,.6)"/><rect x="37" y="12" width="33" height="18" rx="4" fill="rgba(255,255,255,.6)"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="13.9" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="24.3" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="34.7" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="45.1" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="55.5" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="65.9" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="76.3" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="86.7" cy="38" r="3.6" fill="rgba(255,255,255,.6)"/><circle cx="97.1" cy="38" r="3.6" fill="#D6362B"/></svg>
+  <p class="say">Everyone becomes<br>a manager of agents.<br><span class="em">Starting with you.</span></p>
+  <p class="small pop" style="--d:3;color:#fff;font-weight:700">76% of executives already see AI agents as more coworker than tool.</p>
+  <p class="src">MIT Sloan Management Review × BCG, The Emerging Agentic Enterprise, Nov 2025 (2,102 executives)</p>
+</section>
+
+<section class="slide big dark" data-aud="all" data-status="ready" data-nav="future" data-nav-label="Future">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="rgba(255,255,255,.6)"/><rect x="37" y="12" width="33" height="18" rx="4" fill="rgba(255,255,255,.6)"/><rect x="74" y="4" width="33" height="26" rx="4" fill="rgba(255,255,255,.6)"/><path d="M90.5 4 V -10" stroke="#D6362B" stroke-width="2.5"/><path d="M90.5 -10 L104 -6 L90.5 -2 Z" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="14.5" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="25.5" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/><circle cx="36.5" cy="38" r="3.6" fill="rgba(255,255,255,.2)"/></svg>
+  <p class="kick">Why now</p>
+  <p class="say s">Next year, your customers<br>send their agents.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.1em;margin:1.1em auto .6em;width:100%;font-size:1.02em"><div class="pop" style="--d:2;text-align:left;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:.85em 1em"><p style="margin:0 0 .35em;font-size:.72em;letter-spacing:.16em;font-weight:800;color:#F2C94C">PERSONAL AGENTS</p><p style="margin:0 0 .25em;font-size:1.25em;font-weight:800;color:#fff;line-height:1.15">Meta Muse</p><p style="margin:0;font-size:.95em;font-weight:600;color:#C9C6BE;line-height:1.35">Books travel, fills in forms, lowers bills, buys.</p><p style="margin:.5em 0 0;font-size:.8em;font-weight:700;color:#8F8B83">US launch, Sep 2026</p></div><div class="pop" style="--d:3;text-align:left;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:.85em 1em"><p style="margin:0 0 .35em;font-size:.72em;letter-spacing:.16em;font-weight:800;color:#F2C94C">AGENTIC PAYMENTS</p><p style="margin:0 0 .25em;font-size:1.25em;font-weight:800;color:#fff;line-height:1.15">Visa and Mastercard</p><p style="margin:0;font-size:.95em;font-weight:600;color:#C9C6BE;line-height:1.35">Agents pay with the customer’s card. Live in Europe.</p><p style="margin:.5em 0 0;font-size:.8em;font-weight:700;color:#8F8B83">Jun–Jul 2026</p></div><div class="pop" style="--d:4;text-align:left;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:.85em 1em"><p style="margin:0 0 .35em;font-size:.72em;letter-spacing:.16em;font-weight:800;color:#F2C94C">SHOPS OPEN TO AGENTS</p><p style="margin:0 0 .25em;font-size:1.25em;font-weight:800;color:#fff;line-height:1.15">Google and retailers</p><p style="margin:0;font-size:.95em;font-weight:600;color:#C9C6BE;line-height:1.35">Agent checkout, built with Walmart, Target and Shopify.</p><p style="margin:.5em 0 0;font-size:.8em;font-weight:700;color:#8F8B83">Jan 2026</p></div></div>
+  <p class="small pop" style="--d:6;color:#fff;font-weight:700">Prepare: facts agents can read, signing limits, one gateway both ways.</p>
+  <p class="src">Meta, Introducing Muse, Sep 2026 · Visa Europe, Jul 2026; Mastercard Europe, Jun 2026 · Google, Universal Commerce Protocol, Jan 2026</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="close" data-nav-label="Close">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#8F8B83"/><path d="M90.5 4 V -10" stroke="#D6362B" stroke-width="2.5"/><path d="M90.5 -10 L104 -6 L90.5 -2 Z" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="25.5" cy="38" r="3.6" fill="#DDD8CD"/><circle cx="36.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <h2>Chat was step one. The rest is the work.</h2>
+  <figure class="fig"><svg viewBox="0 0 1180 500" role="img" aria-label="The staircase again, every step lit. Step 1, chat for everyone, takes a licence. Step 2, first agents, takes knowledge, tools and skills. Step 3, agents at scale, takes an outcome, one gateway, signing limits and people who build it."><g class="pop" style="--d:1"><rect x="40" y="290" width="355" height="140" rx="12" fill="#151515"/><circle cx="76" cy="330" r="18" fill="#D6362B"/><text x="76" y="337" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">1</text><text x="106" y="339" text-anchor="start" style="font:800 26px var(--sans);fill:#fff">Chat for everyone</text><text x="70" y="382" text-anchor="start" style="font:800 22px var(--sans);fill:#fff">It answers.</text><circle cx="347" cy="375" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M354 375 H 368 M363 375 V 381 M368 375 V 381" stroke="#F2C94C" stroke-width="3" fill="none"/><text x="70" y="410" text-anchor="start" style="font:600 18px var(--sans);fill:#C9C6BE">Sees what you paste in.</text><text x="217.5" y="470" text-anchor="middle" style="font:800 20px var(--sans);fill:#D6362B">a licence</text></g><g class="pop" style="--d:2"><rect x="415" y="190" width="355" height="240" rx="12" fill="#151515"/><circle cx="451" cy="230" r="18" fill="#D6362B"/><text x="451" y="237" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">2</text><text x="481" y="239" text-anchor="start" style="font:800 26px var(--sans);fill:#fff">First agents</text><text x="445" y="282" text-anchor="start" style="font:800 22px var(--sans);fill:#fff">It checks.</text><circle cx="722" cy="275" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M729 275 H 743 M738 275 V 281 M743 275 V 281" stroke="#F2C94C" stroke-width="3" fill="none"/><circle cx="684" cy="275" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M691 275 H 705 M700 275 V 281 M705 275 V 281" stroke="#F2C94C" stroke-width="3" fill="none"/><text x="445" y="310" text-anchor="start" style="font:600 18px var(--sans);fill:#C9C6BE">Reads your systems,</text><text x="445" y="334" text-anchor="start" style="font:600 18px var(--sans);fill:#C9C6BE">read-only first.</text><text x="592.5" y="470" text-anchor="middle" style="font:800 20px var(--sans);fill:#D6362B">knowledge, tools, skills</text></g><g class="pop" style="--d:3"><rect x="790" y="90" width="355" height="340" rx="12" fill="#151515"/><circle cx="826" cy="130" r="18" fill="#D6362B"/><text x="826" y="137" text-anchor="middle" style="font:800 20px var(--sans);fill:#fff">3</text><text x="856" y="139" text-anchor="start" style="font:800 26px var(--sans);fill:#fff">Agents at scale</text><text x="820" y="182" text-anchor="start" style="font:800 22px var(--sans);fill:#fff">It acts.</text><circle cx="1097" cy="175" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M1104 175 H 1118 M1113 175 V 181 M1118 175 V 181" stroke="#F2C94C" stroke-width="3" fill="none"/><circle cx="1059" cy="175" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M1066 175 H 1080 M1075 175 V 181 M1080 175 V 181" stroke="#F2C94C" stroke-width="3" fill="none"/><circle cx="1021" cy="175" r="7" fill="none" stroke="#F2C94C" stroke-width="3"/><path d="M1028 175 H 1042 M1037 175 V 181 M1042 175 V 181" stroke="#F2C94C" stroke-width="3" fill="none"/><text x="820" y="210" text-anchor="start" style="font:600 18px var(--sans);fill:#C9C6BE">Touches customers,</text><text x="820" y="234" text-anchor="start" style="font:600 18px var(--sans);fill:#C9C6BE">money, production.</text><text x="967.5" y="470" text-anchor="middle" style="font:800 20px var(--sans);fill:#D6362B">an outcome, one gateway,</text><text x="967.5" y="496" text-anchor="middle" style="font:800 20px var(--sans);fill:#D6362B">signing limits, people</text></g><circle cx="52" cy="40" r="7" fill="none" stroke="#151515" stroke-width="3"/><path d="M59 40 H 73 M68 40 V 46 M73 40 V 46" stroke="#151515" stroke-width="3" fill="none"/><text x="84" y="47" text-anchor="start" style="font:700 18px var(--sans);fill:#6E6B65">= access AI gets</text><text x="40" y="470" text-anchor="start" style="font:800 14px var(--sans);fill:#6E6B65;letter-spacing:.14em">TAKES</text></svg></figure>
+</section>
+
+<section class="slide list" data-aud="all" data-status="ready" data-nav="close">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#8F8B83"/><path d="M90.5 4 V -10" stroke="#D6362B" stroke-width="2.5"/><path d="M90.5 -10 L104 -6 L90.5 -2 Z" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#D6362B"/><circle cx="36.5" cy="38" r="3.6" fill="#DDD8CD"/></svg>
+  <p class="kick" style="margin:0 0 .6em;font-size:.9em;letter-spacing:.16em;font-weight:700;color:var(--accent)">THREE THINGS TO TAKE HOME</p>
+  <ol><li><div>Start small, from one outcome.<span style="display:block;margin-top:.15em">Work backwards. The model comes last.</span></div></li><li><div>Build agents with knowledge, tools and skills.<span style="display:block;margin-top:.15em">All through one AI gateway, with signing limits.</span></div></li><li><div>Put people in front. Scale first, never cut first.<span style="display:block;margin-top:.15em">Builders from your own teams. People keep the creative work.</span></div></li></ol>
+</section>
+
+<section class="slide big" data-aud="all" data-status="ready" data-nav="close">
+<svg class="where" viewBox="-1 -12 110 54" aria-hidden="true" style="position:absolute;top:.35em;right:3.6em;width:4.35em;height:auto;z-index:5"><rect x="0" y="20" width="33" height="10" rx="4" fill="#8F8B83"/><rect x="37" y="12" width="33" height="18" rx="4" fill="#8F8B83"/><rect x="74" y="4" width="33" height="26" rx="4" fill="#8F8B83"/><path d="M90.5 4 V -10" stroke="#D6362B" stroke-width="2.5"/><path d="M90.5 -10 L104 -6 L90.5 -2 Z" fill="#D6362B"/><circle cx="3.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="14.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="25.5" cy="38" r="3.6" fill="#8F8B83"/><circle cx="36.5" cy="38" r="3.6" fill="#D6362B"/></svg>
+  <p class="kick">On Monday, check in your company</p>
+  <p class="say s">“Is all our AI behind one gateway?<br>Who holds the keys?”</p>
+</section>
+
+<section class="slide " data-aud="all" data-status="ready" data-nav="close">
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:3em;align-items:center;flex:1;margin:.6em 0 .8em">
+  <div style="display:flex;flex-direction:column;justify-content:center"><p style="margin:0 0 .3em;font:800 .8em var(--sans);letter-spacing:.18em;color:#D6362B">YOUR SPEAKER</p><p style="margin:0 0 .7em;font:800 2.6em/1.1 var(--sans);color:#151515">Zahid Rasheed</p><div style="display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;padding:.6em 0;border-top:2px solid #E4E0D6"><span style="font:800 .75em var(--sans);letter-spacing:.16em;color:#6E6B65">NOW</span><span style="font:700 1.35em/1.25 var(--sans);color:#151515">Head of AI</span></div><div style="display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;padding:.6em 0;border-top:2px solid #E4E0D6"><span style="font:800 .75em var(--sans);letter-spacing:.16em;color:#6E6B65">BEFORE</span><span style="font:700 1.35em/1.25 var(--sans);color:#151515">Head of Development, YouSee</span></div><div style="display:grid;grid-template-columns:5.2em 1fr;align-items:baseline;padding:.6em 0;border-top:2px solid #E4E0D6"><span style="font:800 .75em var(--sans);letter-spacing:.16em;color:#6E6B65">2011</span><span style="font:700 1.35em/1.25 var(--sans);color:#151515">Master’s in AI</span></div><div style="border-top:2px solid #E4E0D6"></div></div>
+  <div class="pop" style="--d:3;background:#151515;border-radius:24px;padding:2.2em 1.5em 2.4em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7em"><svg viewBox="0 0 130 160" style="width:7em;height:auto" aria-hidden="true"><circle cx="55" cy="60" r="22" fill="#fff"/><path d="M15 146 Q15 92 55 92 Q95 92 95 146 Z" fill="#fff"/><path d="M83 104 L101 34" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="103" cy="24" r="10" fill="#fff"/></svg><p style="margin:0;font:800 2.4em/1 var(--sans);color:#F2C94C">Questions?</p></div>
+  </div>
+</section>
+<!-- SLIDES:END -->
+
+<div class="chrome">
+  <span class="brandmark">Zahid Rasheed &middot; AI security for C-levels</span>
+  <nav class="secnav" id="secnav" aria-label="Sections"></nav>
+  <span class="tools">
+    <button class="gear" id="gear" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings" title="Settings">&#9881;&#65038;</button>
+    <button data-prev type="button" aria-label="Previous slide">&larr;</button>
+    <span class="count"></span>
+    <button data-next type="button" aria-label="Next slide">&rarr;</button>
+  </span>
+</div>
+</main>
+
+<div class="settings" id="settings" hidden>
+  <h4>Slides shown</h4>
+  <div class="opts" id="views"><button type="button" data-view="ready">Ready only <span></span></button><button type="button" data-view="all">All (review) <span></span></button></div>
+  <p class="hint">Ready only is the presentable deck. All adds work in progress with a WIP badge. Key W.</p>
+  <h4>Length</h4>
+  <div class="opts" id="lens"><button type="button" data-len="full">Full <span></span></button><button type="button" data-len="short">Short <span></span></button></div>
+  <p class="hint">Short keeps one summary per section. Key S. The bottom bar jumps between sections.</p>
+  <h4>Audience</h4>
+  <div class="opts" id="cuts"><!-- one button per audience, built from data-aud --></div>
+  <label><input type="checkbox" id="tog-cues"> Talking points (debug)</label>
+  <p class="hint">Shows a suggested talking point for each slide at the bottom of the screen. Key T. Off by default.</p>
+  <label><input type="checkbox" id="tog-present"> Presentation mode</label>
+  <p class="hint">On hides audience tags and sources. Off shows them for review. Key M.</p>
+</div>
+
+<script>
+/* Talking points: off by default; remembered per deck where storage works. */
+(function () {
+  var KEY = 'talk-deck-cues:' + location.pathname, bar = document.getElementById('cue');
+  window.__cue = function (slide, n, total) {
+    if (!bar || !slide) return;
+    var note = slide.querySelector('.note');
+    bar.innerHTML = '<b>' + n + ' / ' + total + '</b>' + (note ? note.innerHTML : '<i>No talking point for this slide.</i>');
+  };
+  function set(on) {
+    document.body.classList.toggle('cues', on);
+    var t = document.getElementById('tog-cues'); if (t) t.checked = on;
+    try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {}
+  }
+  window.__cueToggle = function () { set(!document.body.classList.contains('cues')); };
+  document.addEventListener('DOMContentLoaded', function () {
+    var t = document.getElementById('tog-cues');
+    if (t) t.addEventListener('change', function () { set(t.checked); });
+    var on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+    set(on);
+  });
+})();
+</script>
+<script>
+/* Navigation, audience cuts, length, status views, gap register, section bar, fit and scale.
+   Dependency-free. Views are selections of one master and never navigate the page, so they also work in sandboxed previews. */
+(function () {
+  var W = 1280, H = 720, MIN_FIT = 0.58, MAX_FIT = 1.25;
+  var KINDS = { num: 'Number', fact: 'Fact', dec: 'Decision', ver: 'Verify', own: 'Owner', date: 'Date' };
+  var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var stage = document.getElementById('stage');
+  var all = $$('.slide');
+  var cut = 'all', viewAll = true, short = false, slides = all, i = 0;
+  var inCut = function (s, c) { return c === 'all' || (s.getAttribute('data-aud') || '').split(/\s+/).indexOf(c) >= 0; };
+  var okStatus = function (s) { var st = s.getAttribute('data-status'); return st === 'ready' || st === 'system'; };
+  var isShown = function (s, c, toAll, sh) { return inCut(s, c) && (!sh || s.hasAttribute('data-short')) && (toAll || okStatus(s)); };
+
+  /* audience buttons, built from the tags used on slides ("all" is implicit) */
+  var auds = [];
+  all.forEach(function (s) { (s.getAttribute('data-aud') || '').split(/\s+/).forEach(function (a) { if (a && a !== 'all' && auds.indexOf(a) < 0) auds.push(a); }); });
+  var cutsHost = document.getElementById('cuts');
+  ['all'].concat(auds).forEach(function (a) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-cut', a);
+    b.innerHTML = (a === 'all' ? 'All slides' : esc(a.charAt(0).toUpperCase() + a.slice(1))) + ' <span></span>';
+    b.addEventListener('click', function () { applyCut(a); });
+    cutsHost.appendChild(b);
+  });
+
+  /* audience tags next to the eyebrow, visible in review only */
+  all.forEach(function (s) {
+    var a = (s.getAttribute('data-aud') || '').trim(), ey = s.querySelector('.eyebrow');
+    if (!a || !ey || s.classList.contains('title-slide')) return;
+    var w = document.createElement('span'); w.className = 'aud';
+    a.split(/\s+/).forEach(function (x) { var t = document.createElement('i'); t.textContent = x; w.appendChild(t); });
+    ey.appendChild(w);
+  });
+  all.forEach(function (s) { /* WIP badge */
+    if (s.getAttribute('data-status') !== 'wip') return;
+    var b = document.createElement('span'); b.className = 'wipbadge'; b.textContent = 'WIP'; s.appendChild(b);
+  });
+
+  /* gap register, generated from the slides in view so it cannot drift */
+  function buildRegister() {
+    var body = document.getElementById('gap-body'); if (!body) return;
+    var n = 0, rows = [];
+    slides.forEach(function (s, k) {
+      $$('.gap', s).forEach(function (g) {
+        var h = s.querySelector('h2,h1');
+        rows.push('<tr><td>' + (++n) + '</td><td>' + esc(KINDS[g.getAttribute('data-k')] || 'Fact') + '</td><td>' + esc(g.textContent) + '</td><td>' + esc(g.getAttribute('data-o') || '') + '</td><td><a data-go="' + (k + 1) + '" style="cursor:pointer">' + (k + 1) + ' · ' + esc(h ? h.textContent.slice(0, 54) : '') + '</a></td></tr>');
+      });
+    });
+    body.innerHTML = rows.join('') || '<tr><td colspan="5">No open gaps.</td></tr>';
+  }
+
+  /* section bar: one link per data-nav key in view; label comes from the first slide that carries data-nav-label */
+  function buildNav() {
+    var host = document.getElementById('secnav'); host.innerHTML = ''; var seen = {};
+    slides.forEach(function (s, k) {
+      var key = s.getAttribute('data-nav') || 'appendix'; if (seen[key]) return; seen[key] = 1;
+      var lab = null; all.forEach(function (x) { if (!lab && x.getAttribute('data-nav') === key && x.getAttribute('data-nav-label')) lab = x.getAttribute('data-nav-label'); });
+      var a = document.createElement('a'); a.textContent = lab || key; a.setAttribute('data-nav', key);
+      a.addEventListener('click', function () { show(k); }); host.appendChild(a);
+    });
+  }
+  function refreshCounts() {
+    $$('#cuts button').forEach(function (b) { var c = b.getAttribute('data-cut'); b.className = c === cut ? 'on' : ''; b.querySelector('span').textContent = all.filter(function (s) { return isShown(s, c, viewAll, short); }).length; });
+    $$('#views button').forEach(function (b) { var t = b.getAttribute('data-view') === 'all'; b.className = t === viewAll ? 'on' : ''; b.querySelector('span').textContent = all.filter(function (s) { return isShown(s, cut, t, short); }).length; });
+    $$('#lens button').forEach(function (b) { var t = b.getAttribute('data-len') === 'short'; b.className = t === short ? 'on' : ''; b.querySelector('span').textContent = all.filter(function (s) { return isShown(s, cut, viewAll, t); }).length; });
+  }
+  function applyCut(c) {
+    cut = c; document.body.setAttribute('data-cut', c);
+    slides = all.filter(function (s) { return isShown(s, c, viewAll, short); });
+    if (!slides.length) { slides = all; }
+    document.body.classList.toggle('view-all', viewAll);
+    all.forEach(function (s) { s.classList.remove('active'); s.classList.toggle('out', slides.indexOf(s) < 0); });
+    buildRegister(); refreshCounts(); buildNav(); show(0);
+  }
+  function keep(fn) { var cur = slides[i]; fn(); applyCut(cut); var k = slides.indexOf(cur); if (k >= 0) show(k); fitAll(); }
+  function setView(a) { keep(function () { viewAll = !!a; }); }
+  function setLen(a) { keep(function () { short = !!a; }); }
+
+  var progress = document.querySelector('.progress'), counter = document.querySelector('.count');
+  function syncUrl() { /* deep link; silently skipped where the host forbids it */
+    try { var q = []; if (cut !== 'all') q.push('cut=' + cut); if (!viewAll) q.push('view=ready'); if (short) q.push('len=short');
+      history.replaceState(null, '', (q.length ? '?' + q.join('&') : '') + '#' + (i + 1)); } catch (e) {}
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    stage.classList.toggle('on-dark', slides[i].classList.contains('title-slide') || slides[i].classList.contains('dark'));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    var cur = slides[i].getAttribute('data-nav') || 'appendix';
+    $$('#secnav a').forEach(function (a) { a.className = a.getAttribute('data-nav') === cur ? 'on' : ''; });
+    syncUrl();
+    if (window.__cue) window.__cue(slides[i], i + 1, slides.length);
+    /* videos play only on the slide that is showing, from the start */
+    [].forEach.call(document.querySelectorAll('.slide video'), function (v) {
+      if (slides[i].contains(v)) { try { v.currentTime = 0; } catch (x) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (!v.paused) v.pause();
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tg = e.target;
+    if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
+    if (tg && tg.closest && tg.closest('.ix') && e.key === ' ') return; /* interactive blocks keep Space */
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter': show(i + 1); e.preventDefault(); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace': show(i - 1); e.preventDefault(); break;
+      case 'b': case 'B': case '.': document.body.classList.toggle('black'); e.preventDefault(); break; /* clicker blank-screen */
+      case 'f': case 'F': try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (x) {} break;
+      case 'Home': show(0); e.preventDefault(); break;
+      case 'End': show(slides.length - 1); e.preventDefault(); break;
+      case 'p': case 'P': try { window.print(); } catch (x) {} break;
+      case 'm': case 'M': setMode(!document.body.classList.contains('present')); break;
+      case 'w': case 'W': setView(!viewAll); break;
+      case 's': case 'S': setLen(!short); break;
+      case 't': case 'T': if (window.__cueToggle) window.__cueToggle(); break;
+    }
+  });
+  /* touch: swipe left/right to move; tap the right third for next, the left third for back */
+  var tx = null, ty = null;
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { tx = null; return; }
+    var t = e.target;
+    if (t.closest && (t.closest('.settings') || t.closest('.ix') || t.closest('.chrome') || t.closest('a,button,input'))) { tx = null; return; }
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty; tx = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { show(dx < 0 ? i + 1 : i - 1); return; }
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+      if (p.clientX > innerWidth * 2 / 3) show(i + 1); else if (p.clientX < innerWidth / 3) show(i - 1);
+    }
+  }, { passive: true });
+  document.querySelector('[data-prev]').addEventListener('click', function () { show(i - 1); });
+  document.querySelector('[data-next]').addEventListener('click', function () { show(i + 1); });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-go]'); if (t) show(parseInt(t.getAttribute('data-go'), 10) - 1); });
+  $$('#views button').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view') === 'all'); }); });
+  $$('#lens button').forEach(function (b) { b.addEventListener('click', function () { setLen(b.getAttribute('data-len') === 'short'); }); });
+
+  /* scale the canvas to the window, then shrink dense slides (and grow sparse ones) until they fill one page */
+  function rescale() { var s = Math.min(innerWidth / W, innerHeight / H); if (!isFinite(s) || s < 0.1) s = 1; stage.style.setProperty('--s', s); }
+  function fitAll() {
+    var report = {};
+    all.forEach(function (s, k) {
+      s.style.removeProperty('--fit'); var f = 1;
+      while (s.scrollHeight > s.clientHeight + 1 && f > MIN_FIT) { f = Math.round((f - 0.02) * 100) / 100; s.style.setProperty('--fit', f); }
+      if (f === 1 && !s.classList.contains('title-slide') && s.id !== 'gap-slide') {
+        while (f < MAX_FIT) { var g = Math.round((f + 0.02) * 100) / 100; s.style.setProperty('--fit', g); if (s.scrollHeight > s.clientHeight + 1) { s.style.setProperty('--fit', f); break; } f = g; }
+      }
+      if (f !== 1) report[k + 1] = f;
+    });
+    window.__fit = report; /* slide number -> factor; a value near MIN_FIT means split the slide */
+  }
+  addEventListener('resize', rescale); addEventListener('pageshow', rescale);
+  if (window.ResizeObserver) new ResizeObserver(rescale).observe(document.documentElement);
+  rescale(); setTimeout(rescale, 300);
+
+  /* settings panel */
+  var gear = document.getElementById('gear'), panel = document.getElementById('settings');
+  function setOpen(open) {
+    if (open) { var r = gear.getBoundingClientRect(); panel.style.right = Math.max(8, innerWidth - r.right) + 'px'; panel.style.bottom = Math.max(8, innerHeight - r.top + 8) + 'px'; }
+    panel.hidden = !open; gear.setAttribute('aria-expanded', String(open));
+  }
+  gear.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });
+  document.addEventListener('click', function (e) { if (!panel.hidden && !panel.contains(e.target)) setOpen(false); });
+  panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); gear.focus(); } e.stopPropagation(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+  /* presentation mode: on hides audience tags and sources. Default on; remembered where storage works. */
+  var MODEKEY = 'talk-deck-presentation:' + location.pathname, tog = document.getElementById('tog-present');
+  function applyMode(on) { document.body.classList.toggle('present', on); tog.checked = on; fitAll(); }
+  function setMode(on) { applyMode(on); try { localStorage.setItem(MODEKEY, on ? '1' : '0'); } catch (e) {} }
+  tog.addEventListener('change', function () { setMode(tog.checked); });
+
+  /* start: read ?cut= ?view= ?len= and #slide before applyCut rewrites the URL */
+  var wanted = 'all', start = parseInt((location.hash || '').replace('#', ''), 10);
+  try { var qp = new URLSearchParams(location.search); wanted = (qp.get('cut') || 'all').toLowerCase(); viewAll = qp.get('view') !== 'ready'; short = qp.get('len') === 'short'; } catch (e) {}
+  if (wanted !== 'all' && auds.indexOf(wanted) < 0) wanted = 'all';
+  var present = true; try { var st = localStorage.getItem(MODEKEY); if (st !== null) present = st === '1'; } catch (e) {}
+  applyCut(wanted); if (!isNaN(start)) show(start - 1);
+  applyMode(present);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+  addEventListener('load', function () { rescale(); fitAll(); });
+})();
+</script>
+<script>
+/* Media slots: <div class="need" data-file="media/x.png">…</div> becomes the image once the file exists next to the deck.
+   Any of .png .jpg .jpeg .gif .webp works for the same name, so "x.jpg" fills a slot that asks for "x.png". Video: .mp4 or .webm.
+   Remote video with an image stand-in: add data-video="https://…mp4" to the slot. The image shows first; the video replaces it
+   only once it has loaded, so offline or a blocked source still shows the image. Muted, looped, plays while its slide is up. */
+(function () {
+  var EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'PNG', 'JPG', 'JPEG', 'GIF', 'WEBP'];
+  function upgrade(img, url) {
+    var v = document.createElement('video');
+    v.muted = v.loop = v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    v.preload = 'auto'; v.poster = img.src; if (img.alt) v.setAttribute('aria-label', img.alt);
+    v.addEventListener('loadeddata', function () {
+      if (!img.parentNode) return;
+      img.replaceWith(v);
+      var s = v.closest('.slide');
+      if (s && s.classList.contains('active')) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    }, { once: true });
+    v.src = url;
+  }
+  [].slice.call(document.querySelectorAll('img[data-video]')).forEach(function (img) { upgrade(img, img.getAttribute('data-video')); });
+  [].slice.call(document.querySelectorAll('.need[data-file]')).forEach(function (n) {
+    var f = n.getAttribute('data-file');
+    if (/\.(mp4|webm)$/i.test(f)) {
+      var v = document.createElement('video'); v.src = f; v.autoplay = v.loop = v.muted = true; v.playsInline = true;
+      v.onloadeddata = function () { n.replaceWith(v); }; v.load(); return;
+    }
+    var base = f.replace(/\.[a-z0-9]+$/i, ''), tries = [f].concat(EXT.map(function (e) { return base + '.' + e; })), k = 0;
+    var img = new Image();
+    img.onload = function () { img.alt = n.getAttribute('data-alt') || ''; n.replaceWith(img); if (n.getAttribute('data-video')) upgrade(img, n.getAttribute('data-video')); };
+    img.onerror = function () { if (++k < tries.length) img.src = tries[k]; };
+    img.src = tries[0];
+  });
+})();
+</script>
+<script>
+/* Interactive blocks. All states exist in the HTML; this only changes which one is visible.
+   [data-pick] buttons choose the [data-panel] with the same value. [data-mode] buttons flip the block between today and target. */
+(function () {
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  $$('.ix').forEach(function (ix) {
+    var rows = $$('[data-pick]', ix), panels = $$('[data-panel]', ix);
+    function pick(id) {
+      rows.forEach(function (r) { r.setAttribute('aria-pressed', String(r.getAttribute('data-pick') === id)); });
+      panels.forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-panel') === id); });
+    }
+    rows.forEach(function (r) { r.addEventListener('click', function () { pick(r.getAttribute('data-pick')); }); });
+    if (rows.length) pick(rows[0].getAttribute('data-pick'));
+    var modes = $$('[data-mode]', ix);
+    modes.forEach(function (b) { b.addEventListener('click', function () {
+      ix.classList.toggle('mode-target', b.getAttribute('data-mode') === 'target');
+      modes.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    }); });
+  });
+
+  /* slider model: replace the formula. Keep it a few lines so a reader can follow it, and label the numbers illustrative. */
+  var A = document.getElementById('sl-a'), B = document.getElementById('sl-b');
+  if (A && B) {
+    var el = function (id) { return document.getElementById(id); };
+    var fmt = function (v) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1); };
+    var bar = function (id, v) { var i = el(id), w = Math.min(50, Math.abs(v) / 40 * 50); i.className = v < 0 ? 'neg' : ''; i.style.width = w + '%'; i.style.left = v < 0 ? (50 - w) + '%' : '50%'; };
+    var calc = function () {
+      var a = +A.value, b = +B.value;
+      if (b > 100 - a) { b = 100 - a; B.value = b; } B.max = 100 - a;
+      var o1 = a * 0.3 - 5, o2 = b * 0.4 - 8;
+      el('va').textContent = a + '%'; el('vb').textContent = b + '%';
+      el('val-1').textContent = fmt(o1); el('val-2').textContent = fmt(o2); bar('bar-1', o1); bar('bar-2', o2);
+      el('read').textContent = o1 < 0 && o2 < 0 ? 'Doing little leaves both outcomes negative.' : 'Both levers together move the outcome up.';
+    };
+    A.addEventListener('input', calc); B.addEventListener('input', calc);
+    $$('[data-preset]').forEach(function (p) { p.addEventListener('click', function () { var v = p.getAttribute('data-preset').split(','); B.max = 100; A.value = v[0]; B.value = v[1]; calc(); }); });
+    calc();
+  }
+})();
+</script>
+<script>(function(){try{var h=location.hostname;if(h!=='zahid.cc'&&h!=='www.zahid.cc'||navigator.webdriver)return;
+function s(e,n){var d=JSON.stringify({e:e,n:n});if(navigator.sendBeacon){navigator.sendBeacon('/api/hit',new Blob([d],{type:'text/plain'}))}else{fetch('/api/hit',{method:'POST',body:d,keepalive:true})}}
+var p=location.pathname.replace(/\/$/,''),k='hit:'+p;
+try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');s('view',p)}}catch(e){s('view',p)}
+document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[download]');if(a)s('download',a.getAttribute('download'))})}catch(e){}})();</script>
+</body>
+</html>
